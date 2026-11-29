@@ -1,4 +1,4 @@
-<!-- WEALTH.ME — v383 -->
+<!-- WEALTH.ME — v384 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3109,7 +3109,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <div id="refreshStatus" class="more-refresh-status"></div>
       </div>
 
-      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 383</p>
+      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 384</p>
     </section>
 
     <!-- ===== Settings Page (Subcategories, Debt Accounts) ===== -->
@@ -3157,7 +3157,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
       </div>
       <div class="desktop-only-block muted" id="refreshStatusDesktop" style="font-size:12px;margin-top:8px;text-align:center;min-height:18px;"></div>
-      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 383</p>
+      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 384</p>
     </section>
 
     <!-- ===== Privacy Page (Password) ===== -->
@@ -4397,7 +4397,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 // the "WEALTH.ME — vN" comment at the very top of this file. The Refresh
 // App button fetches the live file from GitHub and compares that comment's
 // number against this constant to detect whether an update is available.
-const APP_VERSION = 383;
+const APP_VERSION = 384;
 
 /* ---------- CATEGORY / SUBCATEGORY MAP ---------- */
 const CATEGORY_MAP = {
@@ -13317,8 +13317,6 @@ function renderLineChart(){
   const splitIdx = monthDiff === 0 ? todayIndex : (monthDiff > 0 ? 0 : Infinity);
   const monthShort = homeDate.toLocaleString(undefined, {month:'short'});
   const monthKey = homeDate.getFullYear() + '-' + String(homeDate.getMonth() + 1).padStart(2, '0');
-  const dayMap = {};
-  entries.forEach(e=>{ if(typeof e.date === 'string' && e.date.slice(0, 7) === monthKey){ const dn = Number(e.date.slice(8, 10)); (dayMap[dn] = dayMap[dn] || []).push(e); } });
   const keyEl = document.getElementById('cashflowKey');
   if(keyEl){
     const kc = chartColors().tick, kb = skinBrandLine();
@@ -13461,13 +13459,7 @@ function renderLineChart(){
           footerMarginTop: 6,
           callbacks:{
             title: (items) => monthShort + ' ' + items[0].label + ' \u00b7 ' + fmtMoney(items[0].parsed.y),
-            label: (ctx)   => {
-              const list = (dayMap[Number(ctx.label)] || []).filter(e => e.category !== 'Capital');
-              if(!list.length) return 'No entries';
-              const lines = list.slice(0, 5).map(e => (e.category === 'Income' ? '+' : '\u2212') + fmtMoney(Number(e.amount)) + ' ' + (e.notes || e.subcategory));
-              if(list.length > 5) lines.push('+' + (list.length - 5) + ' more');
-              return lines;
-            },
+            label: () => [],            // v384: no list of movements, only the day and its balance in the title
             footer: () => 'Tap again to open this day'
           }
         }
