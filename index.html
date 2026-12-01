@@ -1,4 +1,4 @@
-<!-- WEALTH.ME — v384 -->
+<!-- WEALTH.ME — v385 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3109,7 +3109,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <div id="refreshStatus" class="more-refresh-status"></div>
       </div>
 
-      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 384</p>
+      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 385</p>
     </section>
 
     <!-- ===== Settings Page (Subcategories, Debt Accounts) ===== -->
@@ -3157,7 +3157,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
       </div>
       <div class="desktop-only-block muted" id="refreshStatusDesktop" style="font-size:12px;margin-top:8px;text-align:center;min-height:18px;"></div>
-      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 384</p>
+      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 385</p>
     </section>
 
     <!-- ===== Privacy Page (Password) ===== -->
@@ -4397,7 +4397,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 // the "WEALTH.ME — vN" comment at the very top of this file. The Refresh
 // App button fetches the live file from GitHub and compares that comment's
 // number against this constant to detect whether an update is available.
-const APP_VERSION = 384;
+const APP_VERSION = 385;
 
 /* ---------- CATEGORY / SUBCATEGORY MAP ---------- */
 const CATEGORY_MAP = {
@@ -4985,23 +4985,32 @@ function loadState(){
 
 /* ---------- SAMPLE DATA ---------- */
 function buildSampleData(){
+  // v385: the sample always covers the three months ending with the CURRENT month (two earlier months, then this one),
+  // so it shows up on Home straight away. In the current month, entries dated after today are planned (Open) and the rest are paid.
   const data = [];
-  const months = [
-    {y:2026, m:3}, {y:2026, m:4}, {y:2026, m:5} // Apr, May, Jun 2026 (0-indexed)
-  ];
+  const now = new Date();
+  const todayDay = now.getDate();
+  const months = [-2, -1, 0].map(k=>{
+    const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
+    return {y: d.getFullYear(), m: d.getMonth(), idx: k + 2, cur: k === 0};
+  });
+  let curMonth = false;
   function add(date, category, subcategory, amount, status, notes, type){
-    const obj = {id: uid(), date, category, subcategory, amount, status, notes: notes||""};
+    let st = status;
+    if(curMonth && category !== "Capital") st = (Number(date.slice(8, 10)) > todayDay) ? "Open" : "Closed";
+    const obj = {id: uid(), date, category, subcategory, amount, status: st, notes: notes||""};
     if(category === "Expense"){ obj.type = type || "Other"; }
     data.push(obj);
   }
 
-  months.forEach(({y,m})=>{
+  months.forEach(({y,m,idx,cur})=>{
+    curMonth = cur;
     const mm = String(m+1).padStart(2,'0');
     // Income
     add(`${y}-${mm}-01`, "Income", "Salary & Paycheck", 4200, "Closed", "Monthly salary");
     add(`${y}-${mm}-15`, "Income", "Salary & Paycheck", 4200, "Closed", "Mid-month salary");
     add(`${y}-${mm}-05`, "Income", "Interests & Dividends", 35.5, "Closed", "Savings interest");
-    if(m === 5){ add(`${y}-${mm}-20`, "Income", "Bonus & Commissions", 600, "Open", "Q2 bonus"); }
+    if(cur){ add(`${y}-${mm}-20`, "Income", "Bonus & Commissions", 600, "Open", "Q2 bonus"); }
 
     // Expenses
     add(`${y}-${mm}-02`, "Expense", "Home", 1450, "Closed", "Rent", "Other");
@@ -5015,18 +5024,18 @@ function buildSampleData(){
     add(`${y}-${mm}-20`, "Expense", "Taxes", 950, "Closed", "Estimated income tax", "Other");
     add(`${y}-${mm}-22`, "Expense", "Life Insurance", 75, "Closed", "Monthly premium", "Financing");
     add(`${y}-${mm}-25`, "Expense", "Education", 50, "Open", "Online course", "Credit Card");
-    if(m===5){ add(`${y}-${mm}-28`, "Expense", "Travel", 480, "Open", "Flight booking", "Credit Card"); }
+    if(cur){ add(`${y}-${mm}-28`, "Expense", "Travel", 480, "Open", "Flight booking", "Credit Card"); }
 
     // Investment
     add(`${y}-${mm}-03`, "Investment", "Retirement", 500, "Closed", "401k contribution");
-    add(`${y}-${mm}-16`, "Investment", "Bonds & Stocks", 300, m===5?"Open":"Closed", "Index fund buy");
+    add(`${y}-${mm}-16`, "Investment", "Bonds & Stocks", 300, "Closed", "Index fund buy");
     add(`${y}-${mm}-20`, "Investment", "Emergency", 150, "Closed", "Emergency fund top-up");
-    if(m===5){ add(`${y}-${mm}-27`, "Investment", "Crypto", 100, "Open", "BTC DCA"); }
+    if(cur){ add(`${y}-${mm}-27`, "Investment", "Crypto", 100, "Open", "BTC DCA"); }
 
     // Capital (gains/losses snapshot, typically Closed and dated end of month-ish)
-    add(`${y}-${mm}-28`, "Capital", "Bonds & Stocks", m===3? 85 : (m===4? -40 : 120), "Closed", "Portfolio P&L");
-    add(`${y}-${mm}-28`, "Capital", "Crypto", m===3? -30 : (m===4? 60 : 45), "Closed", "Crypto P&L");
-    add(`${y}-${mm}-28`, "Capital", "Retirement", m===3? 60 : (m===4? 70 : 90), "Closed", "401k growth");
+    add(`${y}-${mm}-28`, "Capital", "Bonds & Stocks", idx===0? 85 : (idx===1? -40 : 120), "Closed", "Portfolio P&L");
+    add(`${y}-${mm}-28`, "Capital", "Crypto", idx===0? -30 : (idx===1? 60 : 45), "Closed", "Crypto P&L");
+    add(`${y}-${mm}-28`, "Capital", "Retirement", idx===0? 60 : (idx===1? 70 : 90), "Closed", "401k growth");
   });
 
   return data;
@@ -11194,6 +11203,7 @@ document.getElementById('resetDataBtn').addEventListener('click', ()=>{
     guardedByRestorePoint('Reset to Sample Data', ()=>{
       nextId = 1;
       entries = buildSampleData();
+      { const t = new Date(); homeDate = new Date(t.getFullYear(), t.getMonth(), 1); }   // v385: show the current month, where the sample ends
       SETTINGS = {taxRate:0, netAdj:0, expAdj:0, invAdj:0, balAdj:0};
       saveState();
       showToast('Sample data restored');
