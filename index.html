@@ -1,4 +1,4 @@
-<!-- WEALTH.ME — v385 -->
+<!-- WEALTH.ME — v386 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -524,6 +524,11 @@ main{
 .swipe-close-btn{
   background:var(--sage);color:#fff;border:none;
   width:104px;font-weight:700;font-size:13px;font-family:'Inter',sans-serif;
+  cursor:pointer;
+}
+.swipe-dup-btn{
+  background:#0A8FE8;color:#fff;border:none;
+  width:92px;font-weight:700;font-size:13px;font-family:'Inter',sans-serif;
   cursor:pointer;
 }
 .entry-main{display:flex;align-items:center;gap:10px;}
@@ -3109,7 +3114,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <div id="refreshStatus" class="more-refresh-status"></div>
       </div>
 
-      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 385</p>
+      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 386</p>
     </section>
 
     <!-- ===== Settings Page (Subcategories, Debt Accounts) ===== -->
@@ -3157,7 +3162,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
       </div>
       <div class="desktop-only-block muted" id="refreshStatusDesktop" style="font-size:12px;margin-top:8px;text-align:center;min-height:18px;"></div>
-      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 385</p>
+      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 386</p>
     </section>
 
     <!-- ===== Privacy Page (Password) ===== -->
@@ -4397,7 +4402,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 // the "WEALTH.ME — vN" comment at the very top of this file. The Refresh
 // App button fetches the live file from GitHub and compares that comment's
 // number against this constant to detect whether an update is available.
-const APP_VERSION = 385;
+const APP_VERSION = 386;
 
 /* ---------- CATEGORY / SUBCATEGORY MAP ---------- */
 const CATEGORY_MAP = {
@@ -11627,7 +11632,7 @@ function skinCountUpAll(ids){ ids.forEach(id=> skinCountUp(document.getElementBy
 function skinHaptic(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms || 8); }catch(e){} }
 document.addEventListener('click', (e)=>{
   if(e.target.closest('.navtab, .fab, .segmented button, .month-nav button, .cat-chip')) skinHaptic(8);
-  else if(e.target.closest('.toast-action, .swipe-close-btn, .swipe-delete-btn')) skinHaptic(14);
+  else if(e.target.closest('.toast-action, .swipe-close-btn, .swipe-delete-btn, .swipe-dup-btn')) skinHaptic(14);
 }, true);
 
 /* =========================================================
@@ -12581,7 +12586,7 @@ function renderEntryRow(e, selectable, isTransactionsPage, accountView){
   return `
     <li class="entry-row" data-id="${e.id}"${selectable ? ' data-selectable="1"' : ''}>
       <div class="entry-row-actions entry-row-actions-left"><button type="button" class="swipe-delete-btn" data-id="${e.id}">Delete</button></div>
-      <div class="entry-row-actions entry-row-actions-right"><button type="button" class="swipe-close-btn" data-id="${e.id}">Mark Actual</button></div>
+      <div class="entry-row-actions entry-row-actions-right"><button type="button" class="swipe-dup-btn" data-id="${e.id}">Duplicate</button>${e.status === 'Closed' ? '' : `<button type="button" class="swipe-close-btn" data-id="${e.id}">Mark Actual</button>`}</div>
       <div class="entry-row-content">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
           ${checkboxHtml}
@@ -12804,9 +12809,10 @@ function attachSwipeActions(row){
   const content = row.querySelector('.entry-row-content');
   const deleteBtn = row.querySelector('.swipe-delete-btn');
   const closeBtn = row.querySelector('.swipe-close-btn');
+  const dupBtn = row.querySelector('.swipe-dup-btn');
   if(!content) return;
   const REVEAL_RIGHT = 84;   // swipe right -> Delete panel (left side)
-  const REVEAL_LEFT = -104;  // swipe left -> Mark Closed panel (right side)
+  const REVEAL_LEFT = -((dupBtn ? 92 : 0) + (closeBtn ? 104 : 0)) || -104;  // swipe left -> Duplicate (+ Mark Actual unless already Actual), right side
   let startX = 0, dx = 0, dragging = false;
 
   function baseX(){
@@ -12861,6 +12867,16 @@ function attachSwipeActions(row){
       saveState();
       renderCurrentView(getActiveViewName());
       scheduleUndoableDelete(deletedEntry, id);
+    });
+  }
+
+  if(dupBtn){
+    // v386: same as the Duplicate icon in Edit Entry: a new entry dated today, filled in from this one; nothing is saved until Save
+    dupBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = Number(row.dataset.id);
+      closeSwipedRow(row, content);
+      duplicateEntryToForm(id);
     });
   }
 
