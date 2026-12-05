@@ -1,4 +1,4 @@
-<!-- WEALTH.ME — v386 -->
+<!-- WEALTH.ME — v388 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1554,6 +1554,24 @@ body{background:linear-gradient(180deg,#D3E7FB 0,var(--cream) 360px) no-repeat,v
     #0A1730 !important;
 }
 #licenseBtn{background:linear-gradient(135deg,#FFFFFF 0%,#DDEBFA 100%) !important;box-shadow:0 10px 24px rgba(10,143,232,.3);}
+/* v388: the key screen scales with the screen height, so everything fits without scrolling on phones from 320x568 up */
+#licenseScreen{--u:1vh;padding:clamp(10px,calc(var(--u) * 3),32px) 22px !important;}
+@supports (height:1svh){ #licenseScreen{--u:1svh;} }
+#licenseScreen .lic-col{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center;}
+#licenseScreen .lic-logo{width:clamp(56px,calc(var(--u) * 13),144px);height:clamp(56px,calc(var(--u) * 13),144px);border-radius:25%;background:#002448;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:clamp(6px,calc(var(--u) * 1.6),22px);flex-shrink:0;}
+#licenseScreen .lic-logo img{width:100%;height:100%;object-fit:cover;display:block;}
+#licenseScreen .lic-name{font-family:'Inter',sans-serif;font-size:clamp(24px,calc(var(--u) * 4),34px);font-weight:800;color:#F7F4EF;margin-bottom:clamp(2px,calc(var(--u) * .8),8px);letter-spacing:-.3px;line-height:1.1;}
+#licenseScreen .lic-h1{font-family:'Inter',sans-serif;font-size:clamp(17px,calc(var(--u) * 2.8),24px);font-weight:600;color:#F7F4EF;margin:0 0 clamp(2px,calc(var(--u) * .8),8px);text-align:center;}
+#licenseScreen .lic-sub{font-size:clamp(12px,calc(var(--u) * 1.6),13px);color:#8fa3b0;margin-bottom:clamp(8px,calc(var(--u) * 2.4),24px);text-align:center;max-width:320px;line-height:1.4;}
+#licenseScreen .lic-input{width:100%;max-width:320px;padding:clamp(9px,calc(var(--u) * 1.7),14px) 16px;border-radius:12px;border:1px solid #2a3d54;background:#1a2d45;color:#F7F4EF;font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;outline:none;text-align:center;box-sizing:border-box;margin-bottom:clamp(4px,calc(var(--u) * 1.2),12px);}
+#licenseScreen .lic-error{color:#E88B73;font-size:13px;min-height:clamp(14px,calc(var(--u) * 2.2),20px);margin-bottom:clamp(2px,calc(var(--u) * 1.2),12px);max-width:320px;text-align:center;line-height:1.35;}
+#licenseScreen .lic-btn{width:100%;max-width:320px;padding:clamp(10px,calc(var(--u) * 1.7),14px);border-radius:12px;border:none;color:#0F1B2D;font-size:15px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;}
+#licenseScreen .lic-help{max-width:320px;margin-top:clamp(8px,calc(var(--u) * 2.8),26px);text-align:center;font-size:clamp(11px,calc(var(--u) * 1.55),13px);line-height:1.45;color:#8fa3b0;}
+#licenseScreen .lic-help p{margin:0 0 clamp(4px,calc(var(--u) * 1.2),12px);}
+#licenseScreen .lic-help a{color:#F7F4EF;font-weight:600;text-decoration:underline;}
+#licenseScreen .lic-ver{margin:clamp(6px,calc(var(--u) * 2.4),22px) 0 0 !important;font-size:12px;color:#6f8394;}
+@media (max-height:640px){ #licenseScreen .lic-help .lic-long{display:none;} }
+@media (max-height:420px){ #licenseScreen .lic-logo{display:none;} }
 
 /* ----- credit limits: bank-card look ----- */
 #creditLimitsList .budget-row{
@@ -2569,24 +2587,23 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
   flex-direction:column;align-items:center;
   z-index:1000;padding:32px;overflow-y:auto;
 ">
-  <div style="margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center;">
-    <div style="width:144px;height:144px;border-radius:36px;background:#002448;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:22px;">
-      <img id="licenseLogo" alt="WealthMe logo" style="width:100%;height:100%;object-fit:cover;display:block;">
+  <div class="lic-col">
+    <div class="lic-logo">
+      <img id="licenseLogo" alt="WealthMe logo">
     </div>
-    <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:#8fa3b0;margin-bottom:6px;letter-spacing:.5px;">WealthMe</div>
-    <h1 style="font-family:'Inter',sans-serif;font-size:24px;font-weight:600;color:#F7F4EF;margin:0 0 8px;text-align:center;">Enter your license key</h1>
-    <div style="font-size:13px;color:#8fa3b0;margin-bottom:24px;text-align:center;max-width:320px;line-height:1.45;">You need an internet connection the first time.</div>
-    <input type="text" id="licenseInput" placeholder="Paste your license key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="License key"
-      style="width:100%;max-width:320px;padding:14px 16px;border-radius:12px;border:1px solid #2a3d54;background:#1a2d45;color:#F7F4EF;font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;outline:none;text-align:center;box-sizing:border-box;margin-bottom:12px;">
-    <div id="licenseError" role="alert" style="color:#E88B73;font-size:13px;min-height:20px;margin-bottom:12px;max-width:320px;text-align:center;line-height:1.4;"></div>
-    <button id="licenseBtn" type="button" style="width:100%;max-width:320px;padding:14px;border-radius:12px;border:none;background:#F7F4EF;color:#0F1B2D;font-size:15px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;">Activate</button>
-    <div id="licenseHelp" style="max-width:320px;margin-top:26px;text-align:center;font-size:13px;line-height:1.55;color:#8fa3b0;">
-      <p style="margin:0 0 12px;">Your key is on the page you saw right after checkout. If you closed it, you can always find your key in your customer portal. Each key works on up to 3 devices.</p>
-      <p style="margin:0 0 12px;"><a id="licensePortalLink" href="https://polar.sh/priscila-veloso/portal" target="_blank" rel="noopener noreferrer" style="color:#F7F4EF;font-weight:600;text-decoration:underline;">Find my key in the customer portal</a></p>
-      <p style="margin:0 0 12px;">Don&rsquo;t have a key yet? <a id="licenseBuyLink" href="https://buy.polar.sh/polar_cl_eyppQ7r0aHIbDccyuk2dMN4DL0YhgZXqXCvDk2Cw9On" target="_blank" rel="noopener noreferrer" style="color:#F7F4EF;font-weight:600;text-decoration:underline;">Get WealthMe</a></p>
-      <p style="margin:0 0 10px;"><a id="licensePrivacyLink" class="pp-link" href="privacy.html" target="_blank" rel="noopener" style="color:#F7F4EF;font-weight:600;text-decoration:underline;">Privacy Policy</a></p>
-      <p style="margin:0;">Need help? Email<br><a id="licenseMailLink" href="mailto:priscila.support@gmail.com" style="color:#F7F4EF;font-weight:600;text-decoration:underline;">priscila.support@gmail.com</a></p>
-      <p id="licenseVersionText" style="margin:22px 0 0;font-size:12px;color:#6f8394;"></p>
+    <div class="lic-name">WealthMe</div>
+    <h1 class="lic-h1">Enter your license key</h1>
+    <div class="lic-sub">You need an internet connection the first time.</div>
+    <input type="text" id="licenseInput" class="lic-input" placeholder="Paste your license key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="License key">
+    <div id="licenseError" class="lic-error" role="alert"></div>
+    <button id="licenseBtn" class="lic-btn" type="button">Activate</button>
+    <div id="licenseHelp" class="lic-help">
+      <p class="lic-long">Your key is on the page you saw right after checkout. If you closed it, you can always find your key in your customer portal. Each key works on up to 3 devices.</p>
+      <p><a id="licensePortalLink" href="https://polar.sh/priscila-veloso/portal" target="_blank" rel="noopener noreferrer">Find my key in the customer portal</a></p>
+      <p>Don&rsquo;t have a key yet? <a id="licenseBuyLink" href="https://buy.polar.sh/polar_cl_eyppQ7r0aHIbDccyuk2dMN4DL0YhgZXqXCvDk2Cw9On" target="_blank" rel="noopener noreferrer">Get WealthMe</a></p>
+      <p><a id="licensePrivacyLink" class="pp-link" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
+      <p style="margin:0;">Need help? Email<br><a id="licenseMailLink" href="mailto:priscila.support@gmail.com">priscila.support@gmail.com</a></p>
+      <p id="licenseVersionText" class="lic-ver"></p>
     </div>
   </div>
 </div>
@@ -3114,7 +3131,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <div id="refreshStatus" class="more-refresh-status"></div>
       </div>
 
-      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 386</p>
+      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 388</p>
     </section>
 
     <!-- ===== Settings Page (Subcategories, Debt Accounts) ===== -->
@@ -3162,7 +3179,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
       </div>
       <div class="desktop-only-block muted" id="refreshStatusDesktop" style="font-size:12px;margin-top:8px;text-align:center;min-height:18px;"></div>
-      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 386</p>
+      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 388</p>
     </section>
 
     <!-- ===== Privacy Page (Password) ===== -->
@@ -4402,7 +4419,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 // the "WEALTH.ME — vN" comment at the very top of this file. The Refresh
 // App button fetches the live file from GitHub and compares that comment's
 // number against this constant to detect whether an update is available.
-const APP_VERSION = 386;
+const APP_VERSION = 388;
 
 /* ---------- CATEGORY / SUBCATEGORY MAP ---------- */
 const CATEGORY_MAP = {
