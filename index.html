@@ -1,4 +1,4 @@
-<!-- WEALTH.ME — v390 -->
+<!-- WEALTH.ME — v391 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -861,6 +861,11 @@ a.pp-link.btn{display:flex;align-items:center;justify-content:center;gap:8px;tex
   background:color-mix(in srgb, var(--sage) 14%, transparent);color:var(--navy);
 }
 .receipt-note.warn{background:color-mix(in srgb, var(--gold) 20%, transparent);}
+/* v391: Speak entry while listening */
+.receipt-scan-btn.listening{border-style:solid;animation:voicePulse 1.3s ease-in-out infinite;}
+.receipt-scan-btn.listening svg{color:#E0674A;}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 0 0 rgba(224,103,74,0);}50%{box-shadow:0 0 0 6px rgba(224,103,74,.28);}}
+@media (prefers-reduced-motion:reduce){.receipt-scan-btn.listening{animation:none;}}
 #receiptProgressOverlay{z-index:160;align-items:center;}
 /* v309: + stays visible over the Investment Accounts and account popups (not over anything opened on top of them) */
 html:has(#moneyAccountsModalOverlay.active, #accountDetailModalOverlay.active):not(:has(.modal-overlay.active:not(#moneyAccountsModalOverlay):not(#accountDetailModalOverlay))) #addFab{z-index:120;}
@@ -3164,7 +3169,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <div id="refreshStatus" class="more-refresh-status"></div>
       </div>
 
-      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 390</p>
+      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 391</p>
     </section>
 
     <!-- ===== Settings Page (Subcategories, Debt Accounts) ===== -->
@@ -3212,7 +3217,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
       </div>
       <div class="desktop-only-block muted" id="refreshStatusDesktop" style="font-size:12px;margin-top:8px;text-align:center;min-height:18px;"></div>
-      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 390</p>
+      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 391</p>
     </section>
 
     <!-- ===== Privacy Page (Password) ===== -->
@@ -3907,6 +3912,14 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
         <input type="file" id="receiptFileInput" accept="image/*,application/pdf,.pdf" hidden>
         <div class="receipt-note" id="receiptNote" style="display:none;"></div>
+        <!-- v391: Speak entry (new entries only; hidden when the browser has no speech recognition) -->
+        <div id="voiceEntryWrap" style="display:none;">
+          <button type="button" class="receipt-scan-btn" id="voiceEntryBtn" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            <span><b id="voiceEntryTitle">Speak entry</b><small id="voiceEntryHint">Say: expense, 45 dollars, groceries, yesterday</small></span>
+          </button>
+          <div class="receipt-note" id="voiceNote" style="display:none;" aria-live="polite"></div>
+        </div>
       </div>
       <div class="field">
         <div class="label-row">
@@ -4251,6 +4264,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
   <p>The financial information you enter in WealthMe stays on your own device. It is saved only in your browser and is never sent to us or to any server, so we cannot see, access or recover it.</p>
   <ul>
     <li><strong>License key check:</strong> to activate WealthMe, the app verifies your license key with Polar. This check sends your license key and a device identifier, never your financial data.</li>
+    <li><strong>Voice entry (optional):</strong> if you tap Speak entry, your browser&rsquo;s built-in speech recognition turns your voice into text. Your browser or phone sends the recording to its speech service (Google on Chrome and Android, Apple on iPhone and Safari) under their own privacy policies. This is the only time what you enter can leave your device, and only if you choose it. We never receive the recording or the words, and nothing is recorded unless you tap the button. The text is used only on your device to fill in the form.</li>
     <li><strong>Outside libraries:</strong> to draw charts and show text in the Inter font, WealthMe loads the Chart.js library from cdnjs (Cloudflare) and the font from Google Fonts. When you scan or import a receipt, it also loads the receipt scanner and PDF reader libraries from cdnjs. The receipt is read on your device and the image is not uploaded to us. By default, the scanner library may also download its recognition engine from jsDelivr (cdn.jsdelivr.net) and its English language data from tessdata.projectnaptha.com. These services can see your IP address and browser details, as any website can, but they never receive your entries or other financial data. After your first visit, WealthMe saves the charting library and the font on your device so the app can open without a connection.</li>
     <li><strong>No sync between devices:</strong> your license key works on up to 3 devices, and each device keeps its own data. A new device starts empty.</li>
     <li><strong>Export and import:</strong> you can export your data to a file and import it on another device. That file contains your financial information, so keep it somewhere safe and delete copies you no longer need.</li>
@@ -4274,6 +4288,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
       <tr><td>MailerLite</td><td data-label="Role">Hosts our sales page and sends our emails</td><td data-label="Handles">Name, email, page visits, email opens and clicks</td></tr>
       <tr><td>Meta (Facebook and Instagram)</td><td data-label="Role">Measures and improves our ads through the Meta Pixel</td><td data-label="Handles">Page visits and actions, such as starting a checkout</td></tr>
       <tr><td>Google Fonts</td><td data-label="Role">Loads the fonts on our sales page and in the WealthMe app</td><td data-label="Handles">IP address and browser information</td></tr>
+      <tr><td>Speech recognition (Google or Apple)</td><td data-label="Role">Turns your voice into text when you tap Speak entry (optional)</td><td data-label="Handles">Your voice recording, IP address and browser information</td></tr>
       <tr><td>cdnjs (Cloudflare)</td><td data-label="Role">Delivers the charting library WealthMe uses, and the receipt scanner and PDF reader when you scan or import a receipt</td><td data-label="Handles">IP address and browser information</td></tr>
       <tr><td>jsDelivr</td><td data-label="Role">May deliver the receipt scanner&rsquo;s recognition engine when you scan a receipt</td><td data-label="Handles">IP address and browser information</td></tr>
       <tr><td>tessdata.projectnaptha.com</td><td data-label="Role">May deliver the receipt scanner&rsquo;s English language data when you scan a receipt</td><td data-label="Handles">IP address and browser information</td></tr>
@@ -4520,7 +4535,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 // the "WEALTH.ME — vN" comment at the very top of this file. The Refresh
 // App button fetches the live file from GitHub and compares that comment's
 // number against this constant to detect whether an update is available.
-const APP_VERSION = 390;
+const APP_VERSION = 391;
 
 /* ---------- CATEGORY / SUBCATEGORY MAP ---------- */
 const CATEGORY_MAP = {
@@ -8276,6 +8291,7 @@ function openEntryModal(id, presetDate){
     document.getElementById('entryDuplicateBtn').style.display = 'inline-flex';
     addRecurringBtn.style.display = 'none';
     receiptUiReset(entry.category === 'Expense', true);
+    voiceUiReset(false);
     document.getElementById('entryId').value = entry.id;
     document.getElementById('entryDate').value = entry.date;
     populateEntryCategorySelectors(entry.category, entry.subcategory);
@@ -8293,6 +8309,7 @@ function openEntryModal(id, presetDate){
     document.getElementById('entryDuplicateBtn').style.display = 'none';
     addRecurringBtn.style.display = 'inline-flex';
     receiptUiReset(true, false);
+    voiceUiReset(true);
     document.getElementById('entryId').value = '';
     const today = new Date();
     document.getElementById('entryDate').value = (typeof presetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(presetDate)) ? presetDate : formatLocalDate(today);
@@ -8330,6 +8347,7 @@ document.getElementById('entryDuplicateBtn').addEventListener('click', ()=>{
 });
 
 function closeEntryModal(){
+  voiceAbort();
   document.getElementById('entryModalOverlay').classList.remove('active');
 }
 
@@ -8337,6 +8355,367 @@ document.getElementById('entryModalClose').addEventListener('click', closeEntryM
 document.getElementById('entryModalOverlay').addEventListener('click', (e)=>{
   if(e.target.id === 'entryModalOverlay') closeEntryModal();
 });
+
+/* =========================================================
+   VOICE ENTRY (v391) — say a whole entry and the form fills itself.
+   The browser's own speech recognition turns the voice into text; the text is read
+   here (type, amount, category, date, status, description). The person always
+   reviews the form and taps Save. Nothing is saved or sent by this code.
+   ========================================================= */
+const VOICE_ONES = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+const VOICE_TENS = {twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const VOICE_ORD = {first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10,eleventh:11,twelfth:12,thirteenth:13,fourteenth:14,fifteenth:15,sixteenth:16,seventeenth:17,eighteenth:18,nineteenth:19,twentieth:20,thirtieth:30};
+const VOICE_MONTHS = {jan:0,january:0,feb:1,february:1,mar:2,march:2,apr:3,april:3,may:4,jun:5,june:5,jul:6,july:6,aug:7,august:7,sep:8,sept:8,september:8,oct:9,october:9,nov:10,november:10,dec:11,december:11};
+const VOICE_DAYS = {sunday:0,sun:0,monday:1,mon:1,tuesday:2,tue:2,tues:2,wednesday:3,wed:3,thursday:4,thu:4,thur:4,thurs:4,friday:5,fri:5,saturday:6,sat:6};
+const VOICE_MONTH_RE = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+
+function voiceOrdSuffix(n){ return (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({1:'st',2:'nd',3:'rd'}[n % 10] || 'th'); }
+
+// "forty five dollars" -> "45 dollars", "twelve fifty" -> "12.50", "march fifth" -> "march 5th"
+function voiceNumberWords(text){
+  const ordWords = Object.keys(VOICE_ORD).join('|');
+  const lead = '(the|' + VOICE_MONTH_RE + ')';
+  let t = String(text)
+    .replace(new RegExp('\\b' + lead + '\\s+(twenty|thirty)[\\s-]+(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\\b', 'g'),
+      (m, a, b, c) => { const n = (b === 'twenty' ? 20 : 30) + VOICE_ORD[c]; return a + ' ' + n + voiceOrdSuffix(n); })
+    .replace(new RegExp('\\b' + lead + '\\s+(' + ordWords + ')\\b', 'g'),
+      (m, a, b) => { const n = VOICE_ORD[b]; return a + ' ' + n + voiceOrdSuffix(n); });
+  const toks = t.split(/\s+/).filter(Boolean);
+  const clean = w => String(w || '').toLowerCase().replace(/[,.!?;:]+$/, '');
+  const isNum = w => (w in VOICE_ONES) || (w in VOICE_TENS) || w === 'hundred' || w === 'thousand';
+  const isBig = w => w === 'hundred' || w === 'thousand';
+  function readRun(start){
+    let j = start, total = 0, cur = 0, used = 0;
+    if(clean(toks[j]) === 'a' && isBig(clean(toks[j + 1]))){ cur = 1; j++; }
+    while(j < toks.length){
+      const x = clean(toks[j]);
+      if(x === 'and' && (total + cur) >= 100 && isNum(clean(toks[j + 1])) && !isBig(clean(toks[j + 1]))){ j++; continue; }
+      if(x in VOICE_ONES){ const v = VOICE_ONES[x], r = cur % 100; if(r === 0 || (v < 10 && r >= 20 && r % 10 === 0)){ cur += v; j++; used++; continue; } break; }
+      if(x in VOICE_TENS){ if(cur % 100 === 0){ cur += VOICE_TENS[x]; j++; used++; continue; } break; }
+      if(x === 'hundred'){ if(cur > 0 && cur < 100){ cur *= 100; j++; used++; continue; } break; }
+      if(x === 'thousand'){ total += (cur || 1) * 1000; cur = 0; j++; used++; continue; }
+      break;
+    }
+    return { value: total + cur, next: j, used: used };
+  }
+  const out = [];
+  let i = 0;
+  while(i < toks.length){
+    const w = clean(toks[i]);
+    const starts = isNum(w) || (w === 'a' && isBig(clean(toks[i + 1])));
+    if(!starts){ out.push(toks[i]); i++; continue; }
+    const run = readRun(i);
+    if(run.next === i){ out.push(toks[i]); i++; continue; }
+    let str = String(run.value), j = run.next;
+    const nx = clean(toks[j]);
+    if(nx === 'point'){
+      let k = j + 1, dec = '';
+      while(k < toks.length){
+        const d = clean(toks[k]);
+        if((d in VOICE_ONES) && VOICE_ONES[d] < 10){ dec += VOICE_ONES[d]; k++; }
+        else if(/^\d+$/.test(d)){ dec += d; k++; }
+        else break;
+      }
+      if(dec){ str += '.' + dec; j = k; }
+    } else if(nx === 'and' && clean(toks[j + 1]) === 'a' && clean(toks[j + 2]) === 'half'){
+      str = String(run.value + 0.5); j += 3;
+    } else if(run.value >= 1 && run.value <= 999 && ((nx in VOICE_ONES) || (nx in VOICE_TENS))){
+      const second = readRun(j);                      // "twelve fifty" -> 12.50
+      if(second.value >= 10 && second.value <= 99){ str = run.value + '.' + second.value; j = second.next; }
+    }
+    out.push(str);
+    i = j;
+  }
+  return out.join(' ');
+}
+
+function voiceAddDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function voiceDaysInMonth(y, m){ return new Date(y, m + 1, 0).getDate(); }
+
+// Finds one date phrase. Returns { date: Date|null, text: <text without the phrase> }
+function voiceFindDate(t, today){
+  const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const take = (re, fn) => {
+    const m = re.exec(t);
+    if(!m) return null;
+    const d = fn(m);
+    if(!d || isNaN(d.getTime())) return null;
+    return { date: d, text: t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length) };
+  };
+  let r;
+  if((r = take(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/, m => new Date(+m[1], +m[2] - 1, +m[3])))) return r;
+  if((r = take(/\bday before yesterday\b/, () => voiceAddDays(base, -2)))) return r;
+  if((r = take(/\bday after tomorrow\b/, () => voiceAddDays(base, 2)))) return r;
+  if((r = take(/\byesterday\b/, () => voiceAddDays(base, -1)))) return r;
+  if((r = take(/\btomorrow\b/, () => voiceAddDays(base, 1)))) return r;
+  if((r = take(/\b(\d{1,3}) days? ago\b/, m => voiceAddDays(base, -(+m[1]))))) return r;
+  if((r = take(/\bin (\d{1,3}) days?\b/, m => voiceAddDays(base, +m[1])))) return r;
+  if((r = take(/\btoday\b/, () => base))) return r;
+  if((r = take(new RegExp('\\b(?:on\\s+)?(' + VOICE_MONTH_RE + ')\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s*(\\d{4}))?'), m => {
+    const mon = VOICE_MONTHS[m[1]] ?? VOICE_MONTHS[m[1].slice(0, 3)];
+    return voiceBuildDate(base, mon, +m[2], m[3] ? +m[3] : null);
+  }))) return r;
+  if((r = take(new RegExp('\\b(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(' + VOICE_MONTH_RE + ')\\b(?:,?\\s*(\\d{4}))?'), m => {
+    const mon = VOICE_MONTHS[m[2]] ?? VOICE_MONTHS[m[2].slice(0, 3)];
+    return voiceBuildDate(base, mon, +m[1], m[3] ? +m[3] : null);
+  }))) return r;
+  if((r = take(/\b(?:(last|this|next|on)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues?|wed|thurs?|fri|sat)\b/, m => {
+    const target = VOICE_DAYS[m[2]], dow = base.getDay();
+    if(m[1] === 'next') return voiceAddDays(base, ((target - dow + 7) % 7) || 7);
+    if(m[1] === 'this') return voiceAddDays(base, (target - dow + 7) % 7);
+    let back = (dow - target + 7) % 7;
+    if(m[1] === 'last' && back === 0) back = 7;
+    return voiceAddDays(base, -back);
+  }))) return r;
+  if((r = take(/\b(?:on\s+)?(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\b/, m => {
+    const day = +m[1];
+    return (day >= 1 && day <= voiceDaysInMonth(base.getFullYear(), base.getMonth())) ? new Date(base.getFullYear(), base.getMonth(), day) : null;
+  }))) return r;
+  if((r = take(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/, m => {
+    let y = m[3] ? +m[3] : null; if(y !== null && y < 100) y += 2000;
+    return voiceBuildDate(base, +m[1] - 1, +m[2], y);
+  }))) return r;
+  return { date: null, text: t };
+}
+function voiceBuildDate(base, mon, day, year){
+  if(mon === undefined || mon < 0 || mon > 11 || day < 1 || day > 31) return null;
+  let y = year || base.getFullYear();
+  if(day > voiceDaysInMonth(y, mon)) return null;
+  let d = new Date(y, mon, day);
+  if(!year && (d - base) / 86400000 > 180) d = new Date(y - 1, mon, day);   // far in the future -> last year
+  return d;
+}
+
+// Finds the amount. Returns { amount: number|null, text: <text without it> }
+function voiceFindAmount(t){
+  const num = s => parseFloat(String(s).replace(/,/g, ''));
+  const cut = (m) => t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length);
+  let m;
+  if((m = /(\d[\d,]*)\s*(?:dollars?|bucks?)\s*(?:and\s+)?(?:(\d{1,2})\s*cents?\b|(\d{2})\b(?!\s*(?:%|percent|days?|am|pm|:|\d)))/.exec(t)))
+    return { amount: num(m[1]) + (m[2] ? +m[2] : +m[3]) / 100, text: cut(m) };
+  if((m = /(\d+)\s*cents?\b/.exec(t)) && !/\d\s*(?:dollars?|bucks?)/.test(t)) return { amount: +m[1] / 100, text: cut(m) };
+  if((m = /[$€£]\s?(\d[\d,]*(?:\.\d{1,2})?)/.exec(t))) return { amount: num(m[1]), text: cut(m) };
+  if((m = /(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars?|bucks?|usd|cad|reais|reals?|euros?|eur|pounds?|gbp|[$€£])/.exec(t))) return { amount: num(m[1]), text: cut(m) };
+  const re = /\d[\d,]*(?:\.\d+)?/g;
+  while((m = re.exec(t))){
+    const after = t.slice(m.index + m[0].length, m.index + m[0].length + 9);
+    if(/^\s*(?:%|percent|days?|hours?|am\b|pm\b|years?|months?|weeks?)/.test(after)) continue;
+    return { amount: num(m[0]), text: cut(m) };
+  }
+  return { amount: null, text: t };
+}
+
+const VOICE_RULES = {
+  Expense: [
+    ['Meal & Drinks', /\b(restaurants?|lunch|dinner|breakfast|brunch|coffee|cafe|caf[eé]|starbucks|tim hortons|mcdonald'?s?|burgers?|pizza|sushi|takeout|take out|ubereats|uber eats|doordash|skip the dishes|beer|wine|snacks?|drinks?)\b/],
+    ['Groceries', /\b(grocery|groceries|supermarket|walmart|costco|loblaws|no frills|sobeys|safeway|kroger|aldi|lidl|whole foods|trader joe'?s)\b/],
+    ['Transportation', /\b(gas|gasoline|fuel|petrol|uber|lyft|taxi|cab|bus|subway|train|transit|parking|tolls?|car wash|oil change|car insurance|presto)\b/],
+    ['Health', /\b(doctor|dentist|pharmacy|medicine|medication|prescription|clinic|hospital|therapy|physio|vitamins?|glasses|optometrist)\b/],
+    ['Home', /\b(rent|mortgage|electric(?:ity)?|hydro|water bill|heating|furniture|plumber|repairs?|cleaning|laundry|hardware|home depot|ikea)\b/],
+    ['Communication', /\b(phone|mobile|cell|internet|wi-?fi|data plan|telus|rogers|bell|fido|verizon|t-?mobile)\b/],
+    ['Entertainment', /\b(netflix|spotify|disney|movies?|cinema|concert|games?|gaming|steam|playstation|xbox|subscription|streaming|theat(?:re|er))\b/],
+    ['Travel', /\b(flights?|airline|hotel|airbnb|vacation|trip|hostel|luggage|cruise)\b/],
+    ['Beauty', /\b(haircut|hair|salon|barber|nails?|makeup|skincare|spa|manicure|massage)\b/],
+    ['Pets', /\b(vet|veterinar\w*|dog|cat|pet food|kibble|grooming)\b/],
+    ['Education', /\b(tuition|school|course|class|textbooks?|books?|university|college|udemy|exam)\b/],
+    ['Children', /\b(kids?|child|toys?|diapers?|daycare|babysit\w*|baby)\b/],
+    ['Shopping', /\b(clothes|clothing|shoes|amazon|shopping|jacket|shirt|gift|electronics)\b/],
+    ['Taxes', /\b(tax|taxes|irs|cra)\b/],
+    ['Life Insurance', /\b(life insurance|insurance)\b/],
+    ['Work', /\b(office|supplies|coworking|business)\b/]
+  ],
+  Income: [
+    ['Tax Return', /\b(tax return|tax refund|refund)\b/],
+    ['Child Support', /\bchild support\b/],
+    ['Salary & Paycheck', /\b(salary|paycheck|pay check|payroll|wages?|payday|pay day|got paid)\b/],
+    ['Bonus & Commissions', /\b(bonus|commissions?)\b/],
+    ['Interests & Dividends', /\b(interest|dividends?)\b/],
+    ['Borrowing', /\b(borrow\w*|loan)\b/]
+  ],
+  Investment: [
+    ['Crypto', /\b(crypto|bitcoin|btc|ethereum|eth)\b/],
+    ['Bonds & Stocks', /\b(stocks?|bonds?|etf|shares|index fund|mutual fund)\b/],
+    ['Retirement', /\b(retirement|rrsp|401k|ira|pension)\b/],
+    ['Emergency', /\b(emergency|rainy day)\b/],
+    ['Cash', /\b(cash|savings?)\b/]
+  ]
+};
+const VOICE_STOP = new Set(['other', 'and', 'incomes', 'income', 'capital', 'investment']);
+function voiceStem(w){ return String(w).replace(/(x|ch|sh|ss)es$/, '$1').replace(/ies$/, 'y').replace(/s$/, ''); }
+
+// Picks the subcategory from what was said. Returns { sub, remove: [words used from the sentence] }
+function voicePickSub(type, t){
+  const subs = (typeof CATEGORY_MAP !== 'undefined' && CATEGORY_MAP[type]) || [];
+  const fallback = () => (subs.includes('Other') ? 'Other' : (type === 'Income' && subs.includes('Other Incomes') ? 'Other Incomes' : subs[0] || null));
+  const tokens = (t.match(/[a-z0-9]+/g) || []).map(voiceStem);
+  const tokSet = new Set(tokens), tText = tokens.join(' ');
+  let best = null;
+  for(const sub of subs){
+    const full = sub.toLowerCase().replace(/&/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = full.split(' ').filter(w => w.length >= 4 && !VOICE_STOP.has(w));
+    let score = 0, hits = [];
+    const fullStem = full.split(' ').filter(w => w !== 'and').map(voiceStem).join(' ');
+    if(fullStem.includes(' ') && tText.includes(fullStem)){ score = 100 + full.length; hits = words; }
+    else for(const w of words){ if(tokSet.has(voiceStem(w))){ score = Math.max(score, w.length); hits.push(w); } }
+    if(score > (best ? best.score : 0)) best = { sub, score, hits };
+  }
+  if(best) return { sub: best.sub, remove: best.hits };
+  const key = (type === 'Capital') ? 'Investment' : type;
+  for(const [sub, re] of (VOICE_RULES[key] || [])){
+    if(subs.includes(sub) && re.test(t)) return { sub, remove: [] };
+  }
+  if(type === 'Expense' && typeof RECEIPT_RULES !== 'undefined'){
+    for(const [sub, re] of RECEIPT_RULES){ if(subs.includes(sub) && re.test(t)) return { sub, remove: [] }; }
+  }
+  return { sub: fallback(), remove: [] };
+}
+
+function voiceTitleCase(s){
+  return s.split(' ').map(w => (w && w === w.toLowerCase() && /^[a-z]/.test(w)) ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+}
+
+// raw words -> { category, sub, amount, date (Date|null), status, notes, cardType }
+function voiceParseEntry(raw, today){
+  today = today || new Date();
+  let t = String(raw || '').toLowerCase().replace(/[“”"]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = ' ' + voiceNumberWords(t) + ' ';
+  const d = voiceFindDate(t, today); t = d.text;
+  const a = voiceFindAmount(t); t = a.text;
+
+  // type
+  let category = 'Expense';
+  const explicit = /\b(income|expenses?|invest(?:ment|ed|ing|s)?|capital)\b/.exec(t);
+  if(explicit){
+    const w = explicit[1];
+    category = w.startsWith('income') ? 'Income' : w.startsWith('expense') ? 'Expense' : w === 'capital' ? 'Capital' : 'Investment';
+  } else if(/\b(got paid|paycheck|pay check|payroll|salary|wages?|payday|earned|received|bonus|commissions?|dividends?|refund|tax return|child support|borrowed)\b/.test(t)){
+    category = 'Income';
+  } else if(/\b(bitcoin|crypto|stocks?|bonds?|etf|retirement|rrsp|401k|ira|emergency fund|savings)\b/.test(t)){
+    category = 'Investment';
+  }
+  const withdraw = /\b(withdr(?:ew|aw\w*)|sold|sell|cash(?:ed)? out|took out)\b/.test(t);
+  let amount = a.amount;
+  if(amount !== null && (category === 'Investment' || category === 'Capital') && withdraw) amount = -Math.abs(amount);
+
+  // planned or actual
+  const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const future = d.date && d.date > todayMid;
+  const plannedWord = /\b(planned|plan to|planning to|will|going to|upcoming|scheduled|due|expected|coming up)\b/.test(t);
+  const status = (future || plannedWord) ? 'Open' : 'Closed';
+
+  const cardType = (category === 'Expense' && /\b(credit card|on credit)\b/.test(t)) ? 'Credit Card' : 'Other';
+  const pick = voicePickSub(category, t);
+
+  // description = what is left once the structure words are removed
+  let n = t;
+  pick.remove.forEach(w => { n = n.replace(new RegExp('\\b' + w.replace(/[^a-z]/g, '') + '\\w*', 'g'), ' '); });
+  n = n.replace(/\b(income|expenses?|invest(?:ment|ed|ing|s)?|capital|credit card|on credit|planned|actual|already|scheduled|upcoming|expected|coming up|i|i'm|i've|my|spent|spend|paid|pay|bought|buy|got|received|earned|add|log|record|put|please|costs?|dollars?|bucks?|cents?|category|subcategory|entry|new|withdrew|withdrawn|withdraw|sold|funds?)\b/g, ' ')
+       .replace(/[,;:!?]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const edge = new Set(['a', 'an', 'the', 'some', 'of', 'for', 'on', 'at', 'in', 'to', 'with', 'from', 'and', 'it', 'was', 'is', 'that', 'this', 'just', 'about', 'under', 'as', 'by', 'into']);
+  let words = n ? n.split(' ') : [];
+  while(words.length && edge.has(words[0])) words.shift();
+  while(words.length && edge.has(words[words.length - 1])) words.pop();
+  let notes = voiceTitleCase(words.join(' ').replace(/^\W+|\W+$/g, ''));
+  if(notes.length > 60) notes = notes.slice(0, 60).trim();
+
+  return { category, sub: pick.sub, amount, date: d.date, status, notes, cardType };
+}
+
+const VOICE_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const VOICE_HINT = 'Say: expense, 45 dollars, groceries, yesterday';
+let _voiceRec = null;
+function voiceNote(html, warn){
+  const n = document.getElementById('voiceNote');
+  n.innerHTML = html;
+  n.classList.toggle('warn', !!warn);
+  n.style.display = '';
+}
+function voiceSetListening(on){
+  const b = document.getElementById('voiceEntryBtn');
+  b.classList.toggle('listening', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  document.getElementById('voiceEntryTitle').textContent = on ? 'Listening\u2026' : 'Speak entry';
+  document.getElementById('voiceEntryHint').textContent = on ? 'Tap to stop' : VOICE_HINT;
+}
+function voiceAbort(){
+  if(_voiceRec){ _voiceRec._aborted = true; try{ _voiceRec.abort(); }catch(e){} _voiceRec = null; }
+  voiceSetListening(false);
+}
+// show = true only for a new entry; the button is hidden where the browser has no speech recognition
+function voiceUiReset(show){
+  voiceAbort();
+  const n = document.getElementById('voiceNote');
+  n.style.display = 'none'; n.textContent = '';
+  document.getElementById('voiceEntryWrap').style.display = (show && VOICE_SR) ? '' : 'none';
+}
+function voiceApplyToForm(p){
+  document.getElementById('entryType').value = p.cardType;      // before the category lists are built
+  populateEntryCategorySelectors(p.category, p.sub);
+  document.getElementById('entryAmount').value = (p.amount !== null) ? p.amount.toFixed(2) : '';
+  if(p.date) document.getElementById('entryDate').value = formatLocalDate(p.date);   // no date said: keep the one on the form
+  setStatusToggle(p.status);
+  document.getElementById('entryNotes').value = p.notes;
+  _receiptCtx = null;                                           // a spoken entry says nothing about a store
+}
+function voiceHandle(heard){
+  const p = voiceParseEntry(heard, new Date());
+  voiceApplyToForm(p);
+  const said = 'Heard: \u201c' + receiptEscape(heard) + '\u201d';
+  if(p.amount === null){
+    voiceNote(said + '<br>I couldn\u2019t hear an amount. Type it in, or tap Speak entry and try again.', true);
+  } else {
+    const bits = [p.category, p.sub, fmtMoney(p.amount)];
+    if(p.date) bits.push(p.date.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }));
+    bits.push(p.status === 'Closed' ? 'Actual' : 'Planned');
+    if(p.cardType === 'Credit Card') bits.push('Credit Card');
+    voiceNote(said + '<br>' + bits.map(receiptEscape).join(' \u00b7 ') + '<br>Please check, then tap Save Entry.', false);
+  }
+  const body = document.querySelector('#entryModalOverlay .modal');
+  if(body) body.scrollTop = 0;
+}
+function voiceToggle(){
+  if(_voiceRec){ try{ _voiceRec.stop(); }catch(e){} return; }
+  if(!VOICE_SR) return;
+  if(navigator.onLine === false){ voiceNote('Voice entry needs an internet connection. You can still type the entry.', true); return; }
+  const rec = new VOICE_SR();
+  rec.lang = /^en/i.test(navigator.language || '') ? navigator.language : 'en-US';
+  rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+  let finalText = '', interim = '', failed = false;
+  rec.onstart = ()=>{ voiceSetListening(true); voiceNote('Listening\u2026 say the whole entry, then pause.', false); };
+  rec.onresult = (ev)=>{
+    interim = '';
+    for(let i = ev.resultIndex; i < ev.results.length; i++){
+      const r = ev.results[i];
+      if(r.isFinal) finalText += r[0].transcript + ' '; else interim += r[0].transcript;
+    }
+    voiceNote('Heard: \u201c' + receiptEscape((finalText + interim).trim()) + '\u201d', false);
+  };
+  rec.onerror = (ev)=>{
+    if(rec._aborted || ev.error === 'aborted') return;
+    failed = true;
+    const msg = {
+      'not-allowed': 'The microphone is blocked. Allow it for this app in your browser or phone settings, then try again.',
+      'service-not-allowed': 'The microphone is blocked. Allow it for this app in your browser or phone settings, then try again.',
+      'no-speech': 'I didn\u2019t hear anything. Tap Speak entry and try again.',
+      'audio-capture': 'No microphone was found.',
+      'network': 'Voice entry needs an internet connection. You can still type the entry.'
+    }[ev.error] || 'Voice entry didn\u2019t work this time. You can still type the entry.';
+    voiceNote(msg, true);
+  };
+  rec.onend = ()=>{
+    if(_voiceRec === rec) _voiceRec = null;
+    voiceSetListening(false);
+    if(rec._aborted || failed) return;
+    const heard = (finalText || interim).trim();
+    if(heard) voiceHandle(heard);
+    else voiceNote('I didn\u2019t hear anything. Tap Speak entry and try again.', true);
+  };
+  _voiceRec = rec;
+  try{ rec.start(); }
+  catch(e){ _voiceRec = null; voiceNote('Couldn\u2019t start the microphone. Try again.', true); }
+}
+document.getElementById('voiceEntryBtn').addEventListener('click', voiceToggle);
+
 
 /* =========================================================
    RECEIPT SCANNER — photo of a receipt -> pre-filled new entry.
