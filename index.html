@@ -1,4 +1,4 @@
-<!-- WEALTH.ME — v394 -->
+<!-- WEALTH.ME — v396 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2615,6 +2615,27 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
   .topbar{align-items:flex-start;}
   .topbar > .logo{height:38px;}
 }
+
+/* v396 — guided sync setup */
+#syncGuideOverlay{z-index:3000;}
+#syncGuideOverlay > .modal{max-height:calc(100dvh - 40px);overflow-y:auto;}
+@media (min-width:900px){ #syncGuideOverlay > .modal{max-width:560px;} }
+.sg-dots{display:flex;gap:6px;margin:2px 0 14px;}
+.sg-dots i{flex:1;height:4px;border-radius:4px;background:var(--line);}
+.sg-dots i.on{background:var(--accent-blue);}
+.sg-step{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);}
+.sg-body h4{margin:4px 0 10px;font-size:19px;color:var(--navy);}
+.sg-body p,.sg-body li{font-size:14px;line-height:1.55;color:var(--navy);}
+.sg-body ol{margin:8px 0 8px;padding-left:20px;}
+.sg-body li{margin:5px 0;}
+.sg-tip{background:var(--sky-light);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:var(--navy);margin:10px 0;}
+.sg-open{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:14px;padding:12px;border-radius:12px;background:var(--sky-light);color:var(--sky);margin:12px 0 4px;}
+.sg-copy{display:flex;gap:8px;align-items:center;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px;margin:8px 0;}
+.sg-copy code{flex:1;font-size:13px;word-break:break-all;color:var(--navy);}
+.sg-copy button{border:0;border-radius:9px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;background:var(--navy);color:#fff;cursor:pointer;}
+.sg-input{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:13px;margin:6px 0 10px;background:var(--card);color:var(--navy);}
+.sg-nav{display:flex;gap:10px;margin-top:16px;}
+.sg-nav .btn{flex:1;}
 </style>
 
 </head>
@@ -3169,7 +3190,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <div id="refreshStatus" class="more-refresh-status"></div>
       </div>
 
-      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 394</p>
+      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 396</p>
     </section>
 
     <!-- ===== Settings Page (Subcategories, Debt Accounts) ===== -->
@@ -3217,7 +3238,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
       </div>
       <div class="desktop-only-block muted" id="refreshStatusDesktop" style="font-size:12px;margin-top:8px;text-align:center;min-height:18px;"></div>
-      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 394</p>
+      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 396</p>
     </section>
 
     <!-- ===== Privacy Page (Password) ===== -->
@@ -3426,8 +3447,22 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
             <div class="backup-status" id="backupStatusText"></div>
           </div>
         </div>
-        <p class="muted backup-note">Your entries are saved only on this device. Back them up whenever it suits you — save, share or copy a CSV file.</p>
+        <p class="muted backup-note">Your entries are saved on this device. Back them up whenever it suits you — save, share or copy a CSV file.</p>
         <button class="btn btn-primary" id="backupNowBtn" style="width:100%;">Back up now</button>
+      </div>
+
+      <div class="card" id="syncCard">
+        <div class="section-title">Sync between devices</div>
+        <p class="muted" style="font-size:13px;margin:0 0 8px;">Keep WealthMe up to date on all your phones and computers through your own Google Drive. Only WealthMe can see the file it saves there.</p>
+        <div class="backup-status" id="syncStatusText" style="margin-bottom:10px;"></div>
+        <button class="btn btn-primary" id="syncGuideBtn" style="width:100%;display:none;">Set up Google Drive sync</button>
+        <p class="muted" id="syncGuideHint" style="font-size:12px;margin:8px 0 0;display:none;">Easy guided setup: 6 short steps, about 10 minutes, only once. Best done on a computer.</p>
+        <button class="btn btn-primary" id="syncConnectBtn" style="width:100%;">Connect Google Drive</button>
+        <div class="csv-row" id="syncActions" style="display:none;">
+          <button class="btn btn-secondary" id="syncNowBtn">Sync now</button>
+          <button class="btn btn-secondary" id="syncOffBtn">Disconnect</button>
+        </div>
+        <button class="btn btn-link" id="syncGuideLink" style="display:none;background:none;border:0;color:var(--sky);font:inherit;font-size:12.5px;padding:10px 0 0;text-decoration:underline;cursor:pointer;">Setup steps / change Client ID</button>
       </div>
 
       <div class="card">
@@ -3515,6 +3550,25 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </div>
       </div>
 
+      <!-- Sync accordion -->
+      <div class="accordion">
+        <div class="accordion-header" data-target="acc-sync">
+          <span class="acc-title"><span class="acc-ico" style="--c:#1A73E8;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg></span>Sync between devices</span>
+          <svg class="accordion-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="accordion-body" id="acc-sync">
+          <ul style="font-size:13px;line-height:1.8;margin:0;padding-left:18px;">
+            <li><strong>First time:</strong> the card shows <strong>Set up Google Drive sync</strong>. Tap it and follow the 6 on-screen steps (about 10 minutes, only once, best on a computer).</li>
+            <li><strong>Turn it on:</strong> More &rarr; Data Management &rarr; Sync between devices &rarr; <strong>Connect Google Drive</strong>. Sign in with your Google account and allow WealthMe to keep its own file in your Drive.</li>
+            <li><strong>Add another device:</strong> open WealthMe there, unlock it, and do the same steps with the <strong>same Google account</strong>. Your entries and settings appear after the first sync.</li>
+            <li><strong>When it syncs:</strong> when you open the app, a few seconds after you change something, and whenever you tap <strong>Sync now</strong>. Changes made on two devices are merged entry by entry; if the same entry was edited on both, the newest edit wins.</li>
+            <li><strong>Reconnecting:</strong> Google sign-in lasts about an hour. If the status says to reconnect, tap <strong>Sync now</strong>.</li>
+            <li><strong>Not synced:</strong> your app password, recovery answer, license key, theme and currency stay on each device.</li>
+            <li><strong>Deleting is shared:</strong> an entry you delete disappears on your other devices too. Empty All Data on one device does the same, so turn sync off first if you only want to clear one device.</li>
+            <li><strong>Stop syncing:</strong> tap <strong>Disconnect</strong>. To also remove the file from Drive, open your Google Account &rarr; Security &rarr; Third-party apps &rarr; WealthMe &rarr; Delete hidden app data.</li>
+          </ul>
+        </div>
+      </div>
       <!-- Budgets & goals accordion -->
       <div class="accordion">
         <div class="accordion-header" data-target="acc-budgets-goals">
@@ -4233,6 +4287,17 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
   </div>
 
   <!-- ===== v316: Privacy Policy popup (shows privacy.html inside the app) ===== -->
+  <div class="modal-overlay" id="syncGuideOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Set up Google Drive sync</h3>
+        <button class="icon-btn" id="syncGuideClose" aria-label="Close setup guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sg-body" id="syncGuideBody"></div>
+    </div>
+  </div>
   <div class="modal-overlay" id="policyModalOverlay">
     <div class="modal policy-modal">
       <div class="modal-header">
@@ -4264,7 +4329,8 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
   <p>The financial information you enter in WealthMe stays on your own device. It is saved only in your browser and is never sent to us or to any server, so we cannot see, access or recover it.</p>
   <ul>
     <li><strong>License key check:</strong> to activate WealthMe, the app verifies your license key with Polar. This check sends your license key and a device identifier, never your financial data.</li>
-    <li><strong>Voice entry (optional):</strong> if you tap Speak entry, your browser&rsquo;s built-in speech recognition turns your voice into text. Your browser or phone sends the recording to its speech service (Google on Chrome and Android, Apple on iPhone and Safari) under their own privacy policies. This is the only time what you enter can leave your device, and only if you choose it. We never receive the recording or the words, and nothing is recorded unless you tap the button. The text is used only on your device to fill in the form.</li>
+    <li><strong>Voice entry (optional):</strong> if you tap Speak entry, your browser&rsquo;s built-in speech recognition turns your voice into text. Your browser or phone sends the recording to its speech service (Google on Chrome and Android, Apple on iPhone and Safari) under their own privacy policies. Apart from the optional Google Drive sync described next, this is the only time what you enter can leave your device, and only if you choose it. We never receive the recording or the words, and nothing is recorded unless you tap the button. The text is used only on your device to fill in the form.</li>
+    <li><strong>Sync between devices (optional):</strong> if you tap Connect Google Drive, WealthMe saves one file with your entries and settings in a hidden app folder of your own Google Drive, and reads it back on your other devices. The file stays in your Google account under Google&rsquo;s privacy policy. WealthMe asks only for the permission to use its own hidden app folder (it cannot see your other Drive files), and we never receive the file or your Google account details. Your app password, recovery answer and license key are not included. You can turn sync off at any time and delete the file from your Google Account settings.</li>
     <li><strong>Outside libraries:</strong> to draw charts and show text in the Inter font, WealthMe loads the Chart.js library from cdnjs (Cloudflare) and the font from Google Fonts. When you scan or import a receipt, it also loads the receipt scanner and PDF reader libraries from cdnjs. The receipt is read on your device and the image is not uploaded to us. By default, the scanner library may also download its recognition engine from jsDelivr (cdn.jsdelivr.net) and its English language data from tessdata.projectnaptha.com. These services can see your IP address and browser details, as any website can, but they never receive your entries or other financial data. After your first visit, WealthMe saves the charting library and the font on your device so the app can open without a connection.</li>
     <li><strong>No sync between devices:</strong> your license key works on up to 3 devices, and each device keeps its own data. A new device starts empty.</li>
     <li><strong>Export and import:</strong> you can export your data to a file and import it on another device. That file contains your financial information, so keep it somewhere safe and delete copies you no longer need.</li>
@@ -4288,6 +4354,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
       <tr><td>MailerLite</td><td data-label="Role">Hosts our sales page and sends our emails</td><td data-label="Handles">Name, email, page visits, email opens and clicks</td></tr>
       <tr><td>Meta (Facebook and Instagram)</td><td data-label="Role">Measures and improves our ads through the Meta Pixel</td><td data-label="Handles">Page visits and actions, such as starting a checkout</td></tr>
       <tr><td>Google Fonts</td><td data-label="Role">Loads the fonts on our sales page and in the WealthMe app</td><td data-label="Handles">IP address and browser information</td></tr>
+      <tr><td>Google (Google Drive sign-in and storage)</td><td data-label="Role">Signs you in and stores your sync file in your own Drive when you turn on sync (optional)</td><td data-label="Handles">Your Google account sign-in, the sync file with your entries and settings, IP address and browser information</td></tr>
       <tr><td>Speech recognition (Google or Apple)</td><td data-label="Role">Turns your voice into text when you tap Speak entry (optional)</td><td data-label="Handles">Your voice recording, IP address and browser information</td></tr>
       <tr><td>cdnjs (Cloudflare)</td><td data-label="Role">Delivers the charting library WealthMe uses, and the receipt scanner and PDF reader when you scan or import a receipt</td><td data-label="Handles">IP address and browser information</td></tr>
       <tr><td>jsDelivr</td><td data-label="Role">May deliver the receipt scanner&rsquo;s recognition engine when you scan a receipt</td><td data-label="Handles">IP address and browser information</td></tr>
@@ -4535,7 +4602,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 // the "WEALTH.ME — vN" comment at the very top of this file. The Refresh
 // App button fetches the live file from GitHub and compares that comment's
 // number against this constant to detect whether an update is available.
-const APP_VERSION = 394;
+const APP_VERSION = 396;
 
 /* ---------- CATEGORY / SUBCATEGORY MAP ---------- */
 const CATEGORY_MAP = {
@@ -5063,6 +5130,7 @@ function saveState(){
   if(notifOverlay && notifOverlay.classList.contains('active')){
     renderNotificationsView();
   }
+  try{ syncStampEntries(); }catch(e){}
   try{
     const _entriesNext = JSON.stringify(entries), _entriesPrev = dataGet('wealthme_entries');
     if(_entriesPrev !== null && _entriesPrev !== _entriesNext) lsSet('wealthme_changes_since_backup', lsNum('wealthme_changes_since_backup') + 1);   // v374 (plain key: this runs before the constants further down are defined)
@@ -5077,6 +5145,7 @@ function saveState(){
     dataSet('wealthme_budgetplanner', JSON.stringify({income: BUDGET_PLANNER_INCOME, pct: BUDGET_PLANNER_PCT, amt: BUDGET_PLANNER_AMT, touched: BUDGET_PLANNER_TOUCHED, maxPct: BUDGET_PLANNER_MAX_PCT, incomeCustom: BUDGET_PLANNER_INCOME_CUSTOM}));
     dataSet('wealthme_filterpresets', JSON.stringify(FILTER_PRESETS));
   }catch(e){ /* ignore */ }
+  try{ syncStampSettings(); syncSchedule(); }catch(e){}
 }
 function loadState(){
   try{
@@ -14976,6 +15045,389 @@ document.getElementById('setupStartBtn').addEventListener('click', ()=>{
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener('load', ()=>{ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} });
 }
+
+/* ======================================================================
+   v395 — SYNC BETWEEN DEVICES (Google Drive, hidden app-data folder)
+   One file, wealthme-data.json, in the user's own Drive. Entries are merged
+   one by one (newest edit wins, deletions are remembered); settings are
+   merged key by key. No server of ours is involved.
+   ====================================================================== */
+var GDRIVE_CLIENT_ID = '';   // paste the OAuth Client ID here once (or paste it in the app: Data Management -> Sync)
+var GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+var GDRIVE_FILE = 'wealthme-data.json';
+var SYNC_KEYS = ['wealthme_settings','wealthme_debtaccounts','wealthme_categorymap','wealthme_budgets','wealthme_creditlimits','wealthme_accountcolors','wealthme_budgetplanner','wealthme_filterpresets'];
+var SYNC_META_KEY = 'wealthme_sync_meta';
+var _sm = null, _syncReady = false, _syncApplying = false, _syncBusy = false, _syncMsg = '', _syncTimer = null, _syncTok = null, _syncTokExp = 0, _gisPromise = null, _syncLastTry = 0;
+
+function syncMeta(){
+  if(_sm) return _sm;
+  let m = null;
+  try{ m = JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null'); }catch(e){}
+  _sm = Object.assign({on:false, first:false, last:0, sigs:{}, tombs:{}, sets:{}}, m || {});
+  return _sm;
+}
+function syncMetaSave(){
+  try{ localStorage.setItem(SYNC_META_KEY, JSON.stringify(_sm)); }
+  catch(e){ _syncMsg = 'Not enough space to keep sync data on this device'; }
+}
+function syncCid(){
+  let c = GDRIVE_CLIENT_ID;
+  if(!c){ try{ c = localStorage.getItem('wealthme_gdrive_cid') || ''; }catch(e){} }
+  return (c || '').trim();
+}
+function syncHash(s){ let h = 5381; for(let i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
+function syncEntryHash(e){ return syncHash(JSON.stringify(e, (k, v)=> (k === 'sid' || k === 'ts' || k === 'id') ? undefined : v)); }
+function syncNewSid(){
+  const a = new Uint8Array(9);
+  try{ crypto.getRandomValues(a); }catch(e){ for(let i = 0; i < 9; i++) a[i] = Math.random() * 256; }
+  return Array.from(a).map(b=> b.toString(36).padStart(2, '0')).join('').slice(0, 12);
+}
+
+/* ---- stamping: give every entry a stable id (sid) and the time of its last change (ts); remember deletions ---- */
+function syncStampEntries(){
+  const m = syncMeta();
+  if(!m.on || !_syncReady || _syncApplying) return;
+  const now = Date.now(), seen = {};
+  entries.forEach(e=>{
+    if(!e.sid) e.sid = syncNewSid();
+    const h = syncEntryHash(e), prev = m.sigs[e.sid];
+    if(!prev || prev[0] !== h){ e.ts = now; m.sigs[e.sid] = [h, now]; }
+    else if(!e.ts){ e.ts = prev[1]; }
+    seen[e.sid] = 1;
+  });
+  Object.keys(m.sigs).forEach(sid=>{ if(!seen[sid]){ delete m.sigs[sid]; m.tombs[sid] = now; } });
+  const cut = now - 120 * 86400000;
+  Object.keys(m.tombs).forEach(s=>{ if(m.tombs[s] < cut) delete m.tombs[s]; });
+  syncMetaSave();
+}
+function syncStampSettings(){
+  const m = syncMeta();
+  if(!m.on || !_syncReady || _syncApplying) return;
+  const now = Date.now();
+  SYNC_KEYS.forEach(k=>{
+    const v = dataGet(k); if(v === null) return;
+    const h = syncHash(v);
+    if(!m.sets[k] || m.sets[k].h !== h) m.sets[k] = {h: h, ts: now};
+  });
+  syncMetaSave();
+}
+function syncSchedule(){
+  const m = syncMeta();
+  if(!m.on || !_syncReady || _syncApplying) return;
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(()=>{ syncNow(false); }, 8000);
+}
+
+/* ---- Google sign-in (Google Identity Services, token model) ---- */
+function syncLoadGIS(){
+  if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  if(_gisPromise) return _gisPromise;
+  _gisPromise = new Promise((resolve, reject)=>{
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = ()=> resolve();
+    s.onerror = ()=>{ _gisPromise = null; reject(new Error('offline')); };
+    document.head.appendChild(s);
+  });
+  return _gisPromise;
+}
+async function syncGetToken(interactive){
+  if(_syncTok && Date.now() < _syncTokExp - 60000) return _syncTok;
+  const cid = syncCid(); if(!cid) throw new Error('noclient');
+  await syncLoadGIS();
+  return new Promise((resolve, reject)=>{
+    let done = false;
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: cid, scope: GDRIVE_SCOPE,
+      callback: (r)=>{
+        if(done) return; done = true;
+        if(r.error){ reject(new Error(r.error)); return; }
+        _syncTok = r.access_token; _syncTokExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; resolve(_syncTok);
+      },
+      error_callback: (e)=>{ if(done) return; done = true; reject(new Error((e && e.type) || 'popup')); }
+    });
+    client.requestAccessToken({prompt: interactive ? (syncMeta().consented ? '' : 'consent') : 'none'});
+    if(!interactive) setTimeout(()=>{ if(!done){ done = true; reject(new Error('timeout')); } }, 12000);
+  });
+}
+
+/* ---- Drive calls ---- */
+async function syncApi(url, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({Authorization: 'Bearer ' + _syncTok}, opts.headers || {});
+  const r = await fetch(url, opts);
+  if(r.status === 401){ _syncTok = null; throw new Error('auth'); }
+  if(!r.ok) throw new Error('drive ' + r.status);
+  return r;
+}
+async function syncDriveFind(){
+  const q = encodeURIComponent("name='" + GDRIVE_FILE + "'");
+  const r = await syncApi('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + q + '&fields=files(id,modifiedTime)&orderBy=modifiedTime desc');
+  const j = await r.json();
+  return (j.files && j.files[0]) || null;
+}
+async function syncDriveRead(id){
+  const r = await syncApi('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media');
+  return await r.json();
+}
+async function syncDriveWrite(id, obj){
+  const body = JSON.stringify(obj);
+  if(id){
+    await syncApi('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: body});
+    return id;
+  }
+  const b = 'wm' + Date.now();
+  const mp = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({name: GDRIVE_FILE, parents: ['appDataFolder']}) +
+    '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--' + b + '--';
+  const r = await syncApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method: 'POST', headers: {'Content-Type': 'multipart/related; boundary=' + b}, body: mp});
+  return (await r.json()).id;
+}
+
+/* ---- merge ---- */
+function syncMerge(remote){
+  const m = syncMeta();
+  const R = remote || {entries: [], tombs: {}, sets: {}};
+  const rTomb = R.tombs || {}, rSets = R.sets || {};
+  const out = {chL: false, chR: !remote, setApply: {}, sets: {}, tombs: {}, delLocal: 0, added: 0};
+  const Rm = new Map(); (R.entries || []).forEach(e=>{ if(e && e.sid) Rm.set(e.sid, e); });
+  let L = new Map(); entries.forEach(e=> L.set(e.sid, e));
+  // first sync on this device: entries that are identical on both sides are the same entry (e.g. the same CSV imported twice)
+  if(!m.first && Rm.size){
+    const key = e=> [e.date, e.category, e.subcategory, e.amount, e.status, e.notes || '', e.type || '', e.account || ''].join('|');
+    const pool = {};
+    Rm.forEach((r, sid)=>{ if(!L.has(sid)){ (pool[key(r)] = pool[key(r)] || []).push(r); } });
+    entries.forEach(l=>{
+      if(Rm.has(l.sid)) return;
+      const a = pool[key(l)];
+      if(a && a.length){ const r = a.shift(); delete m.sigs[l.sid]; l.sid = r.sid; l.ts = Math.max(l.ts || 0, r.ts || 0); m.sigs[l.sid] = [syncEntryHash(l), l.ts]; }
+    });
+    L = new Map(); entries.forEach(e=> L.set(e.sid, e));
+  }
+  const tombs = Object.assign({}, rTomb);
+  Object.keys(m.tombs).forEach(s=>{ tombs[s] = Math.max(tombs[s] || 0, m.tombs[s]); });
+  const outMap = new Map();
+  L.forEach((l, sid)=>{
+    const t = tombs[sid];
+    if(t && t >= (l.ts || 0)){ out.delLocal++; out.chL = true; return; }
+    if(t){ delete tombs[sid]; out.chR = true; }
+    outMap.set(sid, l);
+  });
+  Rm.forEach((r, sid)=>{
+    const t = tombs[sid];
+    if(t && t >= (r.ts || 0)){ if(!rTomb[sid]) out.chR = true; else if(rTomb[sid] < t) out.chR = true; return; }
+    const l = outMap.get(sid);
+    if(!l){ outMap.set(sid, r); out.chL = true; out.added++; }
+    else if((r.ts || 0) > (l.ts || 0)){ outMap.set(sid, r); out.chL = true; }
+    else if((r.ts || 0) < (l.ts || 0)){ out.chR = true; }
+  });
+  outMap.forEach((v, sid)=>{ if(!Rm.has(sid)) out.chR = true; });
+  Object.keys(tombs).forEach(s=>{ if(rTomb[s] !== tombs[s]) out.chR = true; });
+  const cut = Date.now() - 120 * 86400000;
+  Object.keys(tombs).forEach(s=>{ if(tombs[s] < cut) delete tombs[s]; });
+  out.entries = Array.from(outMap.values()); out.tombs = tombs;
+  SYNC_KEYS.forEach(k=>{
+    const lv = dataGet(k), l = m.sets[k], r = rSets[k];
+    if(!r){ if(lv !== null){ out.sets[k] = {ts: l ? l.ts : Date.now(), val: lv}; out.chR = true; } return; }
+    if(lv === null || !l || !m.first || (r.ts || 0) > l.ts){
+      out.sets[k] = {ts: r.ts, val: r.val};
+      if(r.val !== lv){ out.setApply[k] = r.val; out.chL = true; }
+    }else if(r.val === lv){ out.sets[k] = {ts: Math.max(r.ts || 0, l.ts), val: lv}; }
+    else if((r.ts || 0) < l.ts){ out.sets[k] = {ts: l.ts, val: lv}; out.chR = true; }
+    else{ out.sets[k] = r; }
+  });
+  return out;
+}
+function syncApplyLocal(res){
+  _syncApplying = true;
+  try{
+    const m = syncMeta();
+    const used = new Set(), list = [];
+    let maxId = nextId - 1;
+    const local = new Set(entries.map(e=> e.sid));
+    res.entries.forEach(e=>{
+      const c = Object.assign({}, e);
+      if(c.id == null || used.has(c.id) || (!local.has(c.sid) && entries.some(x=> x.id === c.id))){ c.id = ++maxId; }
+      used.add(c.id); if(c.id > maxId) maxId = c.id;
+      list.push(c);
+    });
+    dataSet('wealthme_entries', JSON.stringify(list));
+    dataSet('wealthme_nextid', String(maxId + 1));
+    Object.keys(res.setApply).forEach(k=> dataSet(k, res.setApply[k]));
+    loadState();
+    nextId = Math.max(nextId, maxId + 1);
+    m.sigs = {}; entries.forEach(e=>{ m.sigs[e.sid] = [syncEntryHash(e), e.ts || 0]; });
+    m.tombs = res.tombs;
+    saveState();
+    flushData();
+    SYNC_KEYS.forEach(k=>{ const v = dataGet(k); if(v !== null && res.sets[k]) m.sets[k] = {h: syncHash(v), ts: res.sets[k].ts}; });
+    syncMetaSave();
+  } finally { _syncApplying = false; }
+  try{
+    const cur = (document.querySelector('.view.active') || {id: ''}).id.replace('view-', '');
+    if(cur) renderCurrentView(cur);
+    if(typeof renderSubcategoryManager === 'function') renderSubcategoryManager();
+    if(typeof renderDebtAccountsManager === 'function') renderDebtAccountsManager();
+    if(cur === 'budgets' && typeof renderBudgetsView === 'function') renderBudgetsView();
+    if(cur === 'creditLimits' && typeof renderCreditLimitsView === 'function') renderCreditLimitsView();
+    if(typeof renderTxPresets === 'function') renderTxPresets();
+    updateNotificationsBadge();
+  }catch(e){}
+}
+
+/* ---- the sync itself ---- */
+async function syncNow(manual){
+  const m = syncMeta();
+  if(!m.on || _syncBusy || !_syncReady) return;
+  if(!navigator.onLine){ _syncMsg = 'Offline. It will sync when you are back online.'; syncRender(); return; }
+  _syncBusy = true; _syncLastTry = Date.now(); _syncMsg = 'Syncing\u2026'; syncRender();
+  try{
+    try{ await syncGetToken(!!manual); }
+    catch(e){
+      if(e.message === 'noclient') _syncMsg = 'Sync is not set up yet.';
+      else if(e.message === 'offline') _syncMsg = 'Could not reach Google. Check your connection.';
+      else _syncMsg = manual ? 'Sign-in was cancelled.' : 'Tap Sync now to reconnect.';
+      return;
+    }
+    syncStampEntries(); syncStampSettings();
+    let rf = await syncDriveFind(), remote = null;
+    if(rf){
+      remote = await syncDriveRead(rf.id);
+      if(!remote || typeof remote !== 'object' || !Array.isArray(remote.entries)) throw new Error('bad file');
+    }
+    let res = syncMerge(remote);
+    const risky = !m.first || res.delLocal >= 5;
+    if(res.chL && risky && entries.length){
+      await makeRestorePoint(m.first ? 'Sync from Google Drive' : 'Sync from Google Drive (deletions)');
+      syncStampEntries(); res = syncMerge(remote);
+    }
+    if(res.chL) syncApplyLocal(res);
+    else{
+      // nothing to apply here, but keep what we learned (adopted ids, newer tombstone times)
+      entries.forEach(e=>{ if(!m.sigs[e.sid]) m.sigs[e.sid] = [syncEntryHash(e), e.ts || 0]; });
+      m.tombs = res.tombs;
+      SYNC_KEYS.forEach(k=>{ if(res.sets[k]){ const v = dataGet(k); if(v !== null) m.sets[k] = {h: syncHash(v), ts: res.sets[k].ts}; } });
+    }
+    if(res.chR || !rf){
+      const file = {v: 1, app: APP_VERSION, at: Date.now(), entries: res.entries, tombs: res.tombs, sets: res.sets};
+      await syncDriveWrite(rf ? rf.id : null, file);
+    }
+    m.first = true; m.last = Date.now(); syncMetaSave();
+    _syncMsg = '';
+    if(res.chL && res.added > 0 && manual === false) showToast('Updated from Google Drive');
+  }catch(e){
+    _syncMsg = (e && e.message === 'auth') ? 'Tap Sync now to reconnect.' : 'Could not sync. It will try again.';
+  }finally{
+    _syncBusy = false; syncRender();
+  }
+}
+
+/* ---- screen ---- */
+function syncAgo(t){
+  const s = Math.max(0, Math.round((Date.now() - t) / 1000));
+  if(s < 60) return 'just now';
+  if(s < 3600) return Math.round(s / 60) + ' min ago';
+  if(s < 86400) return Math.round(s / 3600) + ' h ago';
+  return Math.round(s / 86400) + ' d ago';
+}
+function syncRender(){
+  const st = document.getElementById('syncStatusText'); if(!st) return;
+  const m = syncMeta(), has = !!syncCid();
+  const _cidConst = !!GDRIVE_CLIENT_ID;
+  document.getElementById('syncGuideBtn').style.display = (!has) ? 'block' : 'none';
+  document.getElementById('syncGuideHint').style.display = (!has) ? 'block' : 'none';
+  document.getElementById('syncGuideLink').style.display = (has && !_cidConst) ? 'block' : 'none';
+  document.getElementById('syncConnectBtn').style.display = (m.on || !has) ? 'none' : 'block';
+  document.getElementById('syncActions').style.display = m.on ? 'flex' : 'none';
+  let t;
+  if(!has) t = 'Not set up yet. Tap the button below for a short guided setup.';
+  else if(!m.on) t = 'Off';
+  else if(_syncMsg) t = _syncMsg;
+  else t = 'On' + (m.last ? ' \u00b7 last synced ' + syncAgo(m.last) : '');
+  st.textContent = t;
+}
+function syncStartup(){
+  _syncReady = true;
+  const m = syncMeta();
+  syncRender();
+  if(m.on){ syncStampEntries(); syncStampSettings(); setTimeout(()=>{ syncNow(false); }, 2500); }
+}
+(function(){
+  const b = id=> document.getElementById(id);
+  if(b('syncConnectBtn')){
+    b('syncGuideBtn').addEventListener('click', ()=> sgOpen(0));
+    b('syncGuideLink').addEventListener('click', ()=> sgOpen(0));
+    b('syncGuideClose').addEventListener('click', sgClose);
+    b('syncGuideOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'syncGuideOverlay') sgClose(); });
+    b('syncConnectBtn').addEventListener('click', async ()=>{
+      if(!syncCid()){ sgOpen(0); return; }
+      if(!navigator.onLine){ showToast('You are offline'); return; }
+      try{ await syncGetToken(true); }
+      catch(e){ showToast(e.message === 'offline' ? 'Could not reach Google' : 'Sign-in was cancelled'); return; }
+      const m = syncMeta(); m.on = true; m.consented = true; syncMetaSave();
+      syncStampEntries(); syncStampSettings();
+      syncNow(true);
+    });
+    b('syncNowBtn').addEventListener('click', ()=>{ syncNow(true); });
+    b('syncOffBtn').addEventListener('click', ()=>{
+      showConfirm('Turn off sync?', 'Your data stays on this device and the file stays in your Google Drive. Other devices keep working on their own.', ()=>{
+        const m = syncMeta(); m.on = false; syncMetaSave();
+        try{ if(_syncTok && window.google && google.accounts) google.accounts.oauth2.revoke(_syncTok, ()=>{}); }catch(e){}
+        _syncTok = null; _syncMsg = ''; syncRender();
+      }, {confirmLabel: 'Turn off', cancelLabel: 'Cancel'});
+    });
+  }
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible' && syncMeta().on && _syncReady && Date.now() - _syncLastTry > 60000) syncNow(false);
+  });
+  setInterval(()=>{ try{ if(document.getElementById('view-dataManagement').classList.contains('active')) syncRender(); }catch(e){} }, 30000);
+  const _initOrig = init;
+  init = function(){ const r = _initOrig.apply(this, arguments); try{ syncStartup(); }catch(e){} return r; };
+})();
+
+
+/* ---- v396: guided setup (Google Cloud, once) ---- */
+var _sgI = 0;
+var SG_STEPS = [
+  {t:'Before you start', b:()=>'<p>With Google Drive connected, your entries and settings show up on all your devices. It uses <b>your own</b> Google Drive, and WealthMe can only see the one file it creates.</p><p>To allow this, Google asks you to create a free &ldquo;key&rdquo; for the app. It takes <b>6 short steps</b>, about 10 minutes, and you only do it <b>once</b>.</p><div class="sg-tip">Tip: do this on a computer. Keep this app open and let the Google links open in another tab.</div>'},
+  {t:'Create a project', u:'https://console.cloud.google.com/projectcreate', l:'Open &ldquo;New project&rdquo;', b:()=>'<ol><li>Sign in with the Google account where you want your file kept.</li><li>In <b>Project name</b>, type <b>WealthMe</b>.</li><li>Tap <b>Create</b> and wait a few seconds.</li><li>At the top of the page, check that the project <b>WealthMe</b> is selected.</li></ol><div class="sg-tip">If Google asks you to accept the Terms of Service, accept. No credit card is needed.</div>'},
+  {t:'Turn on the Google Drive API', u:'https://console.cloud.google.com/apis/library/drive.googleapis.com', l:'Open &ldquo;Google Drive API&rdquo;', b:()=>'<ol><li>Check that the project <b>WealthMe</b> is selected at the top.</li><li>Tap the blue <b>Enable</b> button.</li></ol>'},
+  {t:'Set up the permission screen', u:'https://console.cloud.google.com/auth/overview', l:'Open &ldquo;Google Auth Platform&rdquo;', b:()=>'<ol><li>Tap <b>Get started</b>.</li><li><b>App name:</b> WealthMe. <b>Support email:</b> your email. Tap <b>Next</b>.</li><li><b>Audience:</b> choose <b>External</b>. Tap <b>Next</b>.</li><li><b>Contact information:</b> your email. Tap <b>Next</b>.</li><li>Agree to the policy and tap <b>Create</b>.</li></ol>'},
+  {t:'Add yourself as a test user', u:'https://console.cloud.google.com/auth/audience', l:'Open &ldquo;Audience&rdquo;', b:()=>'<ol><li>Scroll down to <b>Test users</b>.</li><li>Tap <b>+ Add users</b>.</li><li>Type your Google email and tap <b>Save</b>.</li></ol><div class="sg-tip">Leave the app in <b>Testing</b> mode. You do not need to publish it or ask Google to verify it when only you use it.</div>'},
+  {t:'Create the Client ID', u:'https://console.cloud.google.com/auth/clients/create', l:'Open &ldquo;Create client&rdquo;', b:()=>{
+    const o = /^https:/.test(location.origin) ? '<div class="sg-copy"><code>'+location.origin+'</code><button type="button" id="sgCopyBtn">Copy</button></div>' : '<div class="sg-tip">Open WealthMe from its published address (starting with https://) to see the address to paste here.</div>';
+    return '<ol><li><b>Application type:</b> <b>Web application</b>.</li><li><b>Name:</b> WealthMe.</li><li>Under <b>Authorized JavaScript origins</b>, tap <b>+ Add URI</b> and paste this address:</li></ol>'+o+'<ol start="4"><li>Leave <b>Authorized redirect URIs</b> empty and tap <b>Create</b>.</li><li>Copy the <b>Client ID</b> shown. It ends in <b>.apps.googleusercontent.com</b>.</li></ol>'; }},
+  {t:'Paste the Client ID and connect', b:()=>'<p>Paste the Client ID you copied:</p><input class="sg-input" id="sgCid" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456-abc.apps.googleusercontent.com" value="'+(syncCid().replace(/"/g,''))+'"><button class="btn btn-primary" id="sgSaveBtn" style="width:100%;">Save and connect</button><div class="sg-tip">In the Google window, choose your account. If you see <b>&ldquo;Google hasn&rsquo;t verified this app&rdquo;</b>, that is normal (it is your own app, in testing): tap <b>Continue</b> and allow access.</div>'}
+];
+function sgOpen(i){
+  _sgI = Math.max(0, Math.min(SG_STEPS.length - 1, i || 0)); sgRender();
+  document.getElementById('syncGuideOverlay').classList.add('active');
+}
+function sgClose(){ document.getElementById('syncGuideOverlay').classList.remove('active'); }
+function sgRender(){
+  const s = SG_STEPS[_sgI], last = SG_STEPS.length - 1;
+  const dots = SG_STEPS.map((_, j)=> '<i class="' + (j <= _sgI ? 'on' : '') + '"></i>').join('');
+  document.getElementById('syncGuideBody').innerHTML =
+    '<div class="sg-dots">' + dots + '</div><div class="sg-step">' + (_sgI === 0 ? 'Introduction' : 'Step ' + _sgI + ' of ' + last) + '</div><h4>' + s.t + '</h4>' + s.b() +
+    (s.u ? '<a class="sg-open" href="' + s.u + '" target="_blank" rel="noopener">' + s.l + ' &#8599;</a>' : '') +
+    '<div class="sg-nav">' + (_sgI ? '<button class="btn btn-secondary" id="sgPrev">&lsaquo; Back</button>' : '') + (_sgI < last ? '<button class="btn btn-primary" id="sgNext">' + (_sgI ? 'Done, next &rsaquo;' : 'Start &rsaquo;') + '</button>' : '') + '</div>';
+  const g = id=> document.getElementById(id);
+  if(g('sgPrev')) g('sgPrev').onclick = ()=>{ _sgI--; sgRender(); };
+  if(g('sgNext')) g('sgNext').onclick = ()=>{ _sgI++; sgRender(); document.querySelector('#syncGuideOverlay .modal').scrollTop = 0; };
+  if(g('sgCopyBtn')) g('sgCopyBtn').onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(location.origin); }
+    catch(e){ const t = document.createElement('textarea'); t.value = location.origin; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(_){} t.remove(); }
+    showToast('Address copied');
+  };
+  if(g('sgSaveBtn')) g('sgSaveBtn').onclick = ()=>{
+    const v = g('sgCid').value.trim();
+    if(!/\.apps\.googleusercontent\.com$/.test(v)){ showToast('That does not look like a Client ID'); return; }
+    try{ localStorage.setItem('wealthme_gdrive_cid', v); }catch(e){}
+    sgClose(); syncRender();
+    const m = syncMeta();
+    if(!m.on) document.getElementById('syncConnectBtn').click(); else syncNow(true);
+  };
+}
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && document.getElementById('syncGuideOverlay').classList.contains('active')) sgClose(); });
 </script>
 
 <!-- ===== Guided Tour overlay ===== -->
