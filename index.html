@@ -1,4 +1,4 @@
-<!-- WEALTH.ME — v397 -->
+<!-- WEALTH.ME — v398 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2636,6 +2636,12 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 .sg-input{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:13px;margin:6px 0 10px;background:var(--card);color:var(--navy);}
 .sg-nav{display:flex;gap:10px;margin-top:16px;}
 .sg-nav .btn{flex:1;}
+
+/* v398: second line under "Saved on this device" when Google Drive sync is on */
+.topbar-saved .saved-col{display:flex;flex-direction:column;align-items:flex-start;}
+#topbarSyncNote{display:none;color:var(--sky);font-weight:600;margin-top:1px;white-space:nowrap;}
+#topbarSyncNote[data-s="paused"],#topbarSyncNote[data-s="error"]{color:#d98a00;cursor:pointer;}
+#topbarSyncNote[data-s="offline"]{opacity:.75;}
 </style>
 
 </head>
@@ -2781,7 +2787,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <span class="notif-badge" id="notificationsBadge">0</span>
       </button>
     </div>
-    <div class="logo-note topbar-saved" id="topbarSaved"><span class="dot"></span>Saved on this device</div>
+    <div class="logo-note topbar-saved" id="topbarSaved"><span class="dot"></span><span class="saved-col"><span>Saved on this device</span><span id="topbarSyncNote"></span></span></div>
     </div>
   </div>
 
@@ -3190,7 +3196,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <div id="refreshStatus" class="more-refresh-status"></div>
       </div>
 
-      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 397</p>
+      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 398</p>
     </section>
 
     <!-- ===== Settings Page (Subcategories, Debt Accounts) ===== -->
@@ -3238,7 +3244,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
       </div>
       <div class="desktop-only-block muted" id="refreshStatusDesktop" style="font-size:12px;margin-top:8px;text-align:center;min-height:18px;"></div>
-      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 397</p>
+      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 398</p>
     </section>
 
     <!-- ===== Privacy Page (Password) ===== -->
@@ -3454,7 +3460,8 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
       <div class="card" id="syncCard">
         <div class="section-title">Sync between devices</div>
         <p class="muted" style="font-size:13px;margin:0 0 8px;">Keep WealthMe up to date on all your phones and computers through your own Google Drive. Only WealthMe can see the file it saves there.</p>
-        <div class="backup-status" id="syncStatusText" style="margin-bottom:10px;"></div>
+        <div class="backup-status" id="syncStatusText" style="margin-bottom:4px;"></div>
+        <div id="syncAccountText" style="display:none;font-size:13px;margin-bottom:10px;"></div>
         <button class="btn btn-primary" id="syncGuideBtn" style="width:100%;display:none;">Set up Google Drive sync</button>
         <p class="muted" id="syncGuideHint" style="font-size:12px;margin:8px 0 0;display:none;">Easy guided setup: 6 short steps, about 10 minutes, only once. Best done on a computer.</p>
         <button class="btn btn-primary" id="syncConnectBtn" style="width:100%;">Connect Google Drive</button>
@@ -3561,8 +3568,8 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
             <li><strong>First time:</strong> the card shows <strong>Set up Google Drive sync</strong>. Tap it and follow the 6 on-screen steps (about 10 minutes, only once, best on a computer).</li>
             <li><strong>Turn it on:</strong> More &rarr; Data Management &rarr; Sync between devices &rarr; <strong>Connect Google Drive</strong>. Sign in with your Google account and allow WealthMe to keep its own file in your Drive.</li>
             <li><strong>Add another device:</strong> open WealthMe there, unlock it, and do the same steps with the <strong>same Google account</strong>. Your entries and settings appear after the first sync.</li>
-            <li><strong>When it syncs:</strong> when you open the app, a few seconds after you change something, and whenever you tap <strong>Sync now</strong>. Changes made on two devices are merged entry by entry; if the same entry was edited on both, the newest edit wins.</li>
-            <li><strong>Reconnecting:</strong> Google sign-in lasts about an hour. If the status says to reconnect, tap <strong>Sync now</strong>.</li>
+            <li><strong>When it syncs:</strong> automatically. When you open the app, about 5 seconds after you change something, when you come back to the app, and every minute while it is open, so a change on one device shows up on the other within about a minute. <strong>Sync now</strong> does it immediately. Changes made on two devices are merged entry by entry; if the same entry was edited on both, the newest edit wins.</li>
+            <li><strong>Reconnecting:</strong> Google only keeps an app signed in for about an hour. WealthMe reconnects by itself when it can. If it cannot, the line under &ldquo;Saved on this device&rdquo; says <strong>paused</strong>; just tap anywhere in the app once and it reconnects.</li>
             <li><strong>Not synced:</strong> your app password, recovery answer, license key, theme and currency stay on each device.</li>
             <li><strong>Deleting is shared:</strong> an entry you delete disappears on your other devices too. Empty All Data on one device does the same, so turn sync off first if you only want to clear one device.</li>
             <li><strong>Stop syncing:</strong> tap <strong>Disconnect</strong>. To also remove the file from Drive, open your Google Account &rarr; Security &rarr; Third-party apps &rarr; WealthMe &rarr; Delete hidden app data.</li>
@@ -4602,7 +4609,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 // the "WEALTH.ME — vN" comment at the very top of this file. The Refresh
 // App button fetches the live file from GitHub and compares that comment's
 // number against this constant to detect whether an update is available.
-const APP_VERSION = 397;
+const APP_VERSION = 398;
 
 /* ---------- CATEGORY / SUBCATEGORY MAP ---------- */
 const CATEGORY_MAP = {
@@ -15053,10 +15060,11 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
    merged key by key. No server of ours is involved.
    ====================================================================== */
 var GDRIVE_CLIENT_ID = '939326601627-nqi4tg1dn3aachkcbe8kop7h3lqqvrpu.apps.googleusercontent.com';   // paste the OAuth Client ID here once (or paste it in the app: Data Management -> Sync)
-var GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+var GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
 var GDRIVE_FILE = 'wealthme-data.json';
 var SYNC_KEYS = ['wealthme_settings','wealthme_debtaccounts','wealthme_categorymap','wealthme_budgets','wealthme_creditlimits','wealthme_accountcolors','wealthme_budgetplanner','wealthme_filterpresets'];
 var SYNC_META_KEY = 'wealthme_sync_meta';
+var _syncDirty = false, _syncForce = true, _syncState = 'ok', _syncClient = null, _syncPending = null, _syncGestureArmed = false;
 var _sm = null, _syncReady = false, _syncApplying = false, _syncBusy = false, _syncMsg = '', _syncTimer = null, _syncTok = null, _syncTokExp = 0, _gisPromise = null, _syncLastTry = 0;
 
 function syncMeta(){
@@ -15114,8 +15122,9 @@ function syncStampSettings(){
 function syncSchedule(){
   const m = syncMeta();
   if(!m.on || !_syncReady || _syncApplying) return;
+  _syncDirty = true;
   clearTimeout(_syncTimer);
-  _syncTimer = setTimeout(()=>{ syncNow(false); }, 8000);
+  _syncTimer = setTimeout(()=>{ syncNow(false); }, 5000);
 }
 
 /* ---- Google sign-in (Google Identity Services, token model) ---- */
@@ -15131,24 +15140,56 @@ function syncLoadGIS(){
   });
   return _gisPromise;
 }
-async function syncGetToken(interactive){
-  if(_syncTok && Date.now() < _syncTokExp - 60000) return _syncTok;
-  const cid = syncCid(); if(!cid) throw new Error('noclient');
-  await syncLoadGIS();
-  return new Promise((resolve, reject)=>{
-    let done = false;
-    const client = google.accounts.oauth2.initTokenClient({
-      client_id: cid, scope: GDRIVE_SCOPE,
-      callback: (r)=>{
-        if(done) return; done = true;
-        if(r.error){ reject(new Error(r.error)); return; }
-        _syncTok = r.access_token; _syncTokExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; resolve(_syncTok);
-      },
-      error_callback: (e)=>{ if(done) return; done = true; reject(new Error((e && e.type) || 'popup')); }
-    });
-    client.requestAccessToken({prompt: interactive ? (syncMeta().consented ? '' : 'consent') : 'none'});
-    if(!interactive) setTimeout(()=>{ if(!done){ done = true; reject(new Error('timeout')); } }, 12000);
+function syncGisReady(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
+function syncTokenValid(){ return !!_syncTok && Date.now() < _syncTokExp - 60000; }
+function syncClientInit(){
+  if(_syncClient) return _syncClient;
+  _syncClient = google.accounts.oauth2.initTokenClient({
+    client_id: syncCid(), scope: GDRIVE_SCOPE,
+    callback: (r)=>{
+      const p = _syncPending; _syncPending = null;
+      if(r.error){ if(p) p.reject(new Error(r.error)); return; }
+      _syncTok = r.access_token; _syncTokExp = Date.now() + (Number(r.expires_in) || 3600) * 1000;
+      if(p) p.resolve(_syncTok);
+    },
+    error_callback: (e)=>{ const p = _syncPending; _syncPending = null; if(p) p.reject(new Error((e && e.type) || 'popup')); }
   });
+  return _syncClient;
+}
+function syncRequest(prompt, ms){
+  return new Promise((resolve, reject)=>{
+    _syncPending = {resolve: resolve, reject: reject};
+    const o = {prompt: prompt}, m = syncMeta();
+    if(m.email) o.login_hint = m.email;
+    syncClientInit().requestAccessToken(o);
+    setTimeout(()=>{ if(_syncPending && _syncPending.reject === reject){ _syncPending = null; reject(new Error('timeout')); } }, ms);
+  });
+}
+async function syncGetToken(interactive){
+  if(syncTokenValid()) return _syncTok;
+  if(!syncCid()) throw new Error('noclient');
+  if(!syncGisReady()) await syncLoadGIS();   // only awaits when the script is not there yet, so a tap still opens the sign-in window
+  const m = syncMeta();
+  return syncRequest(interactive ? (m.consented ? '' : 'consent') : 'none', interactive ? 120000 : 12000);
+}
+/* Google only gives a browser app a 1-hour key. When it cannot be renewed quietly, the next tap anywhere renews it. */
+function syncArmGesture(){
+  if(_syncGestureArmed) return;
+  _syncGestureArmed = true;
+  const h = function(){
+    document.removeEventListener('click', h, true); _syncGestureArmed = false;
+    if(!syncMeta().on || syncTokenValid() || !syncGisReady() || _syncBusy) return;
+    syncRequest('', 120000).then(()=>{ _syncState = 'ok'; syncNow(false); }).catch(()=>{ syncArmGesture(); });
+  };
+  document.addEventListener('click', h, true);
+}
+async function syncLoadEmail(){
+  try{
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {headers: {Authorization: 'Bearer ' + _syncTok}});
+    if(!r.ok) return;
+    const j = await r.json();
+    if(j && j.email){ const m = syncMeta(); m.email = j.email; syncMetaSave(); syncRender(); }
+  }catch(e){}
 }
 
 /* ---- Drive calls ---- */
@@ -15173,14 +15214,14 @@ async function syncDriveRead(id){
 async function syncDriveWrite(id, obj){
   const body = JSON.stringify(obj);
   if(id){
-    await syncApi('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: body});
-    return id;
+    const r = await syncApi('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media&fields=id,modifiedTime', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: body});
+    const j = await r.json(); return {id: id, mt: j.modifiedTime};
   }
   const b = 'wm' + Date.now();
   const mp = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({name: GDRIVE_FILE, parents: ['appDataFolder']}) +
     '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--' + b + '--';
-  const r = await syncApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method: 'POST', headers: {'Content-Type': 'multipart/related; boundary=' + b}, body: mp});
-  return (await r.json()).id;
+  const r = await syncApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', {method: 'POST', headers: {'Content-Type': 'multipart/related; boundary=' + b}, body: mp});
+  const j = await r.json(); return {id: j.id, mt: j.modifiedTime};
 }
 
 /* ---- merge ---- */
@@ -15278,18 +15319,25 @@ function syncApplyLocal(res){
 async function syncNow(manual){
   const m = syncMeta();
   if(!m.on || _syncBusy || !_syncReady) return;
-  if(!navigator.onLine){ _syncMsg = 'Offline. It will sync when you are back online.'; syncRender(); return; }
-  _syncBusy = true; _syncLastTry = Date.now(); _syncMsg = 'Syncing\u2026'; syncRender();
+  if(!navigator.onLine){ _syncState = 'offline'; syncRender(); return; }
+  _syncBusy = true; _syncLastTry = Date.now(); _syncState = 'syncing'; syncRender();
   try{
+    if(manual && !m.email){ _syncTok = null; }   // fresh sign-in so Google also shares the account name
     try{ await syncGetToken(!!manual); }
     catch(e){
-      if(e.message === 'noclient') _syncMsg = 'Sync is not set up yet.';
-      else if(e.message === 'offline') _syncMsg = 'Could not reach Google. Check your connection.';
-      else _syncMsg = manual ? 'Sign-in was cancelled.' : 'Tap Sync now to reconnect.';
+      if(e.message === 'noclient') _syncState = 'noclient';
+      else if(e.message === 'offline') _syncState = 'offline';
+      else if(manual) _syncState = 'cancelled';
+      else{ _syncState = 'paused'; syncArmGesture(); }
       return;
     }
+    if(!m.email) await syncLoadEmail();
     syncStampEntries(); syncStampSettings();
-    let rf = await syncDriveFind(), remote = null;
+    const rf = await syncDriveFind();
+    if(rf && !manual && !_syncForce && !_syncDirty && rf.modifiedTime && rf.modifiedTime === m.rmt){
+      m.last = Date.now(); syncMetaSave(); _syncState = 'ok'; return;   // nothing new anywhere
+    }
+    let remote = null;
     if(rf){
       remote = await syncDriveRead(rf.id);
       if(!remote || typeof remote !== 'object' || !Array.isArray(remote.entries)) throw new Error('bad file');
@@ -15302,20 +15350,21 @@ async function syncNow(manual){
     }
     if(res.chL) syncApplyLocal(res);
     else{
-      // nothing to apply here, but keep what we learned (adopted ids, newer tombstone times)
       entries.forEach(e=>{ if(!m.sigs[e.sid]) m.sigs[e.sid] = [syncEntryHash(e), e.ts || 0]; });
       m.tombs = res.tombs;
       SYNC_KEYS.forEach(k=>{ if(res.sets[k]){ const v = dataGet(k); if(v !== null) m.sets[k] = {h: syncHash(v), ts: res.sets[k].ts}; } });
     }
     if(res.chR || !rf){
       const file = {v: 1, app: APP_VERSION, at: Date.now(), entries: res.entries, tombs: res.tombs, sets: res.sets};
-      await syncDriveWrite(rf ? rf.id : null, file);
-    }
+      const w = await syncDriveWrite(rf ? rf.id : null, file);
+      m.rmt = w.mt || '';
+    }else{ m.rmt = rf.modifiedTime || ''; }
     m.first = true; m.last = Date.now(); syncMetaSave();
-    _syncMsg = '';
+    _syncDirty = false; _syncForce = false; _syncState = 'ok';
     if(res.chL && res.added > 0 && manual === false) showToast('Updated from Google Drive');
   }catch(e){
-    _syncMsg = (e && e.message === 'auth') ? 'Tap Sync now to reconnect.' : 'Could not sync. It will try again.';
+    if(e && e.message === 'auth'){ _syncState = 'paused'; syncArmGesture(); }
+    else _syncState = 'error';
   }finally{
     _syncBusy = false; syncRender();
   }
@@ -15329,6 +15378,15 @@ function syncAgo(t){
   if(s < 86400) return Math.round(s / 3600) + ' h ago';
   return Math.round(s / 86400) + ' d ago';
 }
+function syncNoteRender(){
+  const n = document.getElementById('topbarSyncNote'); if(!n) return;
+  const m = syncMeta();
+  if(!m.on){ n.style.display = 'none'; n.textContent = ''; return; }
+  const map = {syncing: 'Syncing with Google Drive\u2026', paused: 'Google Drive paused \u00b7 tap to reconnect', offline: 'Google Drive: offline', error: 'Google Drive: could not sync', cancelled: 'Google Drive paused \u00b7 tap to reconnect', noclient: 'Google Drive not set up'};
+  n.dataset.s = (_syncState === 'cancelled') ? 'paused' : _syncState;
+  n.textContent = map[_syncState] || 'Synced with Google Drive';
+  n.style.display = 'block';
+}
 function syncRender(){
   const st = document.getElementById('syncStatusText'); if(!st) return;
   const m = syncMeta(), has = !!syncCid();
@@ -15341,15 +15399,34 @@ function syncRender(){
   let t;
   if(!has) t = 'Not set up yet. Tap the button below for a short guided setup.';
   else if(!m.on) t = 'Off';
-  else if(_syncMsg) t = _syncMsg;
-  else t = 'On' + (m.last ? ' \u00b7 last synced ' + syncAgo(m.last) : '');
+  else{
+    const msg = {syncing: 'Syncing\u2026', offline: 'Offline. It will sync when you are back online.', paused: 'Paused. Tap anywhere in the app to reconnect.', cancelled: 'Sign-in was cancelled. Tap Sync now to try again.', error: 'Could not sync. It will try again.', noclient: 'Sync is not set up yet.'}[_syncState];
+    t = msg || ('On \u00b7 last synced ' + (m.last ? syncAgo(m.last) : 'just now'));
+  }
   st.textContent = t;
+  const ac = document.getElementById('syncAccountText');
+  if(ac){
+    if(m.on){ ac.style.display = 'block'; ac.textContent = m.email ? 'Google account: ' + m.email : 'Google account: shown after the next sign-in (tap Sync now)'; }
+    else ac.style.display = 'none';
+  }
+  syncNoteRender();
 }
 function syncStartup(){
-  _syncReady = true;
+  _syncReady = true; _syncForce = true;
   const m = syncMeta();
   syncRender();
-  if(m.on){ syncStampEntries(); syncStampSettings(); setTimeout(()=>{ syncNow(false); }, 2500); }
+  if(m.on){
+    syncStampEntries(); syncStampSettings();
+    if(syncCid()) syncLoadGIS().then(()=>{ syncClientInit(); }).catch(()=>{});
+    setTimeout(()=>{ syncNow(false); }, 2500);
+  }
+}
+function syncAuto(minGap){
+  const m = syncMeta();
+  if(!m.on || !_syncReady || document.visibilityState !== 'visible') return;
+  if(_syncState === 'paused') return;           // waits for the next tap
+  if(Date.now() - _syncLastTry < minGap) return;
+  syncNow(false);
 }
 (function(){
   const b = id=> document.getElementById(id);
@@ -15364,26 +15441,28 @@ function syncStartup(){
       try{ await syncGetToken(true); }
       catch(e){ showToast(e.message === 'offline' ? 'Could not reach Google' : 'Sign-in was cancelled'); return; }
       const m = syncMeta(); m.on = true; m.consented = true; syncMetaSave();
+      _syncForce = true; _syncState = 'ok';
       syncStampEntries(); syncStampSettings();
       syncNow(true);
     });
-    b('syncNowBtn').addEventListener('click', ()=>{ syncNow(true); });
+    b('syncNowBtn').addEventListener('click', ()=>{ _syncState = 'ok'; syncNow(true); });
     b('syncOffBtn').addEventListener('click', ()=>{
       showConfirm('Turn off sync?', 'Your data stays on this device and the file stays in your Google Drive. Other devices keep working on their own.', ()=>{
-        const m = syncMeta(); m.on = false; syncMetaSave();
+        const m = syncMeta(); m.on = false; m.email = ''; m.rmt = ''; syncMetaSave();
         try{ if(_syncTok && window.google && google.accounts) google.accounts.oauth2.revoke(_syncTok, ()=>{}); }catch(e){}
-        _syncTok = null; _syncMsg = ''; syncRender();
+        _syncTok = null; _syncState = 'ok'; syncRender();
       }, {confirmLabel: 'Turn off', cancelLabel: 'Cancel'});
     });
+    const dm = b('dataManagementBtn'); if(dm) dm.addEventListener('click', ()=>{ if(syncCid()) syncLoadGIS().then(()=>{ syncClientInit(); }).catch(()=>{}); });
+    const tn = b('topbarSyncNote'); if(tn) tn.addEventListener('click', ()=>{ if(_syncState === 'error') syncNow(true); });
   }
-  document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState === 'visible' && syncMeta().on && _syncReady && Date.now() - _syncLastTry > 60000) syncNow(false);
-  });
-  setInterval(()=>{ try{ if(document.getElementById('view-dataManagement').classList.contains('active')) syncRender(); }catch(e){} }, 30000);
+  document.addEventListener('visibilitychange', ()=> syncAuto(8000));
+  window.addEventListener('focus', ()=> syncAuto(8000));
+  window.addEventListener('online', ()=>{ _syncState = 'ok'; syncAuto(0); });
+  setInterval(()=>{ syncAuto(40000); try{ if(document.getElementById('view-dataManagement').classList.contains('active')) syncRender(); }catch(e){} }, 45000);
   const _initOrig = init;
   init = function(){ const r = _initOrig.apply(this, arguments); try{ syncStartup(); }catch(e){} return r; };
 })();
-
 
 /* ---- v396: guided setup (Google Cloud, once) ---- */
 var _sgI = 0;
