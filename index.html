@@ -1,4 +1,4 @@
-<!-- WEALTH.ME — v399 -->
+<!-- WEALTH.ME — v400 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2787,7 +2787,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <span class="notif-badge" id="notificationsBadge">0</span>
       </button>
     </div>
-    <div class="logo-note topbar-saved" id="topbarSaved"><span class="dot"></span><span class="saved-col"><span>Saved on this device</span><span id="topbarSyncNote"></span></span></div>
+    <div class="logo-note topbar-saved" id="topbarSaved"><span class="dot"></span><span class="saved-col"><span id="topbarSavedText">Saved on this device</span><span id="topbarSyncNote"></span></span></div>
     </div>
   </div>
 
@@ -3196,7 +3196,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         <div id="refreshStatus" class="more-refresh-status"></div>
       </div>
 
-      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 399</p>
+      <p class="muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterText">WealthMe · version 400</p>
     </section>
 
     <!-- ===== Settings Page (Subcategories, Debt Accounts) ===== -->
@@ -3244,7 +3244,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
         </button>
       </div>
       <div class="desktop-only-block muted" id="refreshStatusDesktop" style="font-size:12px;margin-top:8px;text-align:center;min-height:18px;"></div>
-      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 399</p>
+      <p class="desktop-only-block muted" style="text-align:center;margin-top:16px;font-size:11px;" id="versionFooterTextDesktop">WealthMe · version 400</p>
     </section>
 
     <!-- ===== Privacy Page (Password) ===== -->
@@ -3567,10 +3567,10 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
           <ul style="font-size:13px;line-height:1.8;margin:0;padding-left:18px;">
             <li id="helpSyncFirst"><strong>First time:</strong> the card shows <strong>Set up Google Drive sync</strong>. Tap it and follow the 6 on-screen steps (about 10 minutes, only once, best on a computer).</li>
             <li><strong>Turn it on:</strong> More &rarr; Data Management &rarr; Sync between devices &rarr; <strong>Connect Google Drive</strong>. Choose your Google account and tap Continue to allow WealthMe to keep its own file in your Drive. That is all: no codes or keys to copy.</li>
-            <li><strong>How to tell it is working:</strong> the card shows the Google account in use and when it last synced, and on Activity and More a blue line under &ldquo;Saved on this device&rdquo; says <strong>Synced with Google Drive</strong>.</li>
+            <li><strong>How to tell it is working:</strong> the card shows the Google account in use and when it last synced, and on Activity and More the note at the top right says <strong>Synced with Google Drive</strong> instead of &ldquo;Saved on this device&rdquo;.</li>
             <li><strong>Add another device:</strong> open WealthMe there, unlock it, and do the same steps with the <strong>same Google account</strong>. Your entries and settings appear after the first sync.</li>
             <li><strong>When it syncs:</strong> automatically. When you open the app, about 5 seconds after you change something, when you come back to the app, and every minute while it is open, so a change on one device shows up on the other within about a minute. <strong>Sync now</strong> does it immediately. Changes made on two devices are merged entry by entry; if the same entry was edited on both, the newest edit wins.</li>
-            <li><strong>Reconnecting:</strong> Google only keeps an app signed in for about an hour. WealthMe reconnects by itself when it can. If it cannot, the line under &ldquo;Saved on this device&rdquo; says <strong>paused</strong>; just tap anywhere in the app once and it reconnects.</li>
+            <li><strong>Reconnecting:</strong> Google only keeps an app signed in for about an hour. WealthMe reconnects by itself when it can. If it cannot, the note at the top right says <strong>paused</strong>; just tap anywhere in the app once and it reconnects.</li>
             <li><strong>Not synced:</strong> your app password, recovery answer, license key, theme and currency stay on each device.</li>
             <li><strong>Deleting is shared:</strong> an entry you delete disappears on your other devices too. Empty All Data on one device does the same, so turn sync off first if you only want to clear one device.</li>
             <li><strong>Stop syncing:</strong> tap <strong>Disconnect</strong>. To also remove the file from Drive, open your Google Account &rarr; Security &rarr; Third-party apps &rarr; WealthMe &rarr; Delete hidden app data.</li>
@@ -4610,7 +4610,7 @@ button.chip-tone.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--skin-blue);
 // the "WEALTH.ME — vN" comment at the very top of this file. The Refresh
 // App button fetches the live file from GitHub and compares that comment's
 // number against this constant to detect whether an update is available.
-const APP_VERSION = 399;
+const APP_VERSION = 400;
 
 /* ---------- CATEGORY / SUBCATEGORY MAP ---------- */
 const CATEGORY_MAP = {
@@ -15382,6 +15382,8 @@ function syncAgo(t){
 function syncNoteRender(){
   const n = document.getElementById('topbarSyncNote'); if(!n) return;
   const m = syncMeta();
+  const st = document.getElementById('topbarSavedText');
+  if(st) st.style.display = m.on ? 'none' : '';
   if(!m.on){ n.style.display = 'none'; n.textContent = ''; return; }
   const map = {syncing: 'Syncing with Google Drive\u2026', paused: 'Google Drive paused \u00b7 tap to reconnect', offline: 'Google Drive: offline', error: 'Google Drive: could not sync', cancelled: 'Google Drive paused \u00b7 tap to reconnect', noclient: 'Google Drive not set up'};
   n.dataset.s = (_syncState === 'cancelled') ? 'paused' : _syncState;
